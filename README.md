@@ -1,12 +1,12 @@
 # SMS OTP Login Pro for WHMCS
 
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Author:** Arsam Net  
 **Module ID:** `otp_login_pro`
 
 SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## Version 1.0.1 features
+## Version 1.0.2 features
 
 - Unified responsive login page with SMS OTP and native WHMCS email/password authentication.
 - Mobile-number-only OTP flow with Iranian mobile normalization and duplicate-client protection.
@@ -24,7 +24,7 @@ SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP aut
 - Persian and English language catalogs. Persian is used only when WHMCS is running in Persian; all other languages fall back to English.
 - Full RTL administration and client UI in Persian, including Persian display digits while preserving ASCII-safe data values.
 - Administrator support-request interface with validated file attachments and delivery through the active WHMCS Mail Provider to `support@arsamnet.com`.
-- Local SVG icon assets and responsive admin/client layouts with no remote icon dependency.
+- Font Awesome icons inherited from the active WHMCS theme and responsive admin/client layouts with no bundled SVG icon dependency.
 
 ## Logging
 

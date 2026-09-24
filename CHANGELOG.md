@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The project follows Sem
 
 No changes yet.
 
+## [1.0.2] - 2026-09-24
+
+### Changed
+- Replaced addon SVG and character-based UI icons with Font Awesome icons supplied by the active WHMCS theme.
+- Replaced the mobile account trigger graphic with the Font Awesome three-line bars icon.
+- Removed obsolete bundled SVG icon assets from the release package.
+
+### Fixed
+- Corrected the administrator header badge version display for the current release.
+
 ## [1.0.1] - 2026-09-24
 
 ### Fixed
