@@ -1,6 +1,6 @@
 {
   "name": "otp_login_pro/whmcs-otp",
-  "description": "SMS OTP Login Pro for WHMCS 1.0.1 source development dependencies.",
+  "description": "SMS OTP Login Pro for WHMCS 1.0.2 source development dependencies.",
   "type": "project",
   "license": "proprietary",
   "authors": [
