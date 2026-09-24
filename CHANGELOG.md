@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The project follows Sem
 
 No changes yet.
 
+## [1.1.0] - 2026-09-24
+
+### Added
+- Stable-channel self-update from the hard-coded public Arsam Net repository manifest, including runtime compatibility checks, SHA-256 verification, strict package path validation, ZIP traversal/symlink/size protections, and exclusive update locking.
+- Automatic pre-update and pre-rollback file snapshots with retention of the five newest rollback points and one-click administrator rollback.
+- Independent clear actions for the SMS archive and administrator activity history.
+- Protected support-attachment archive outside the addon code directory with authenticated administrator downloads.
+- Sanitized Help-page diagnostics and recent WHMCS Module Log context, also attached as technical context to support email.
+- Developer support contact information in the final Help section.
+
+### Changed
+- Support email is now addressed only to `support@arsamnet.com`; administrator email is not displayed, used as Reply-To, or added as a recipient.
+- Support transport is explicitly selectable between the SMTP provider configured in WHMCS and WHMCS PHP Mail.
+- Recent support requests use taller table headers and button-style downloadable attachments with Font Awesome icons.
+- Diagnostics and Module Log are presented as two consistent cards without duplicated content.
+- Section/card spacing is standardized across the administrator UI and repeated explanatory content is reduced.
+- Date/time values use isolated LTR presentation with date before time and inherit the normal UI font instead of monospace-style spacing.
+
+### Security
+- Update source, manifest host/path, package host/path, manifest schema/channel, archive contents, package checksum, and embedded package version are verified before installation.
+- Update and rollback operations are serialized with an exclusive filesystem lock and restore the previous directory if a swap fails.
+- Shared updater backups and support attachments are stored under a protected non-addon data directory with direct web access denied.
+
 ## [1.0.2] - 2026-09-24
 
 ### Changed

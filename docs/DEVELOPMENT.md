@@ -7,11 +7,21 @@ Runtime module: `modules/addons/otp_login_pro/`.
 ```bash
 find modules/addons/otp_login_pro -name '*.php' -print0 | xargs -0 -n1 php -l
 php modules/addons/otp_login_pro/tests/smoke.php
+php modules/addons/otp_login_pro/tests/release_1_1_smoke.php
 node --check modules/addons/otp_login_pro/assets/js/admin.js
 node --check modules/addons/otp_login_pro/assets/js/login.js
 node --check modules/addons/otp_login_pro/assets/js/profile-completion.js
+scripts/verify-release.sh
 ```
 
-`templates/` was removed in 1.0.0 because the addon does not render a standalone Smarty login template. The unified login uses WHMCS hooks and progressive enhancement of the active theme's native login form, so keeping an unused template directory implied a false runtime dependency.
+The addon does not render a standalone Smarty login template. Client login is implemented through WHMCS hooks and progressive enhancement of the active theme.
 
-The UI contains no remote icon dependency; runtime icons are local SVG assets. Font CSS is local/system-first and performs no remote font request.
+Administrator/client icons use Font Awesome already supplied by WHMCS; the addon ships no SVG icon bundle. Administrator Persian typography loads the configured Vazirmatn stylesheet, while client-area controls inherit the active WHMCS theme font.
+
+## Update development rules
+
+The stable update manifest is `updates/stable.json`. Runtime code hard-codes its public raw GitHub URL and rejects alternative hosts or paths. Never weaken TLS verification, checksum validation, archive path/symlink checks, or the update operation lock.
+
+Update packages remain deployment ZIPs rooted at `otp_login_pro/`. Schema changes must remain backward-tolerant/additive because rollback restores files only and deliberately avoids destructive database downgrades.
+
+Shared runtime data is stored outside the addon code under `modules/addons/.otp_login_pro-data/`; updater swaps must never delete this directory.

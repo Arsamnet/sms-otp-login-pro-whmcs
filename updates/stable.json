@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "version": "1.1.0",
+  "released_at": "2026-09-24T19:45:00+04:00",
+  "requires_php": "7.4.0",
+  "requires_whmcs": "8.0.0",
+  "package_url": "https://raw.githubusercontent.com/Arsamnet/sms-otp-login-pro-whmcs/main/dist/sms-otp-login-pro-for-whmcs-v1.1.0.zip",
+  "sha256": "c4d79cffe409ce4f366d21f3107f26d85c2896a41f2615bbb4f9354dc1bb76aa",
+  "summary": "Secure stable-channel updater with rollback, granular history controls, protected support attachments, and improved support diagnostics."
+}

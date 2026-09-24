@@ -1,71 +1,68 @@
 # SMS OTP Login Pro for WHMCS
 
-**Version:** 1.0.2  
+**Version:** 1.1.0  
 **Author:** Arsam Net  
 **Module ID:** `otp_login_pro`
 
 SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## Version 1.0.2 features
+## Version 1.1.0 highlights
 
-- Unified responsive login page with SMS OTP and native WHMCS email/password authentication.
-- Mobile-number-only OTP flow with Iranian mobile normalization and duplicate-client protection.
-- Six-digit OTP AutoFill support for iOS Safari, Android Chrome, and PWA environments.
-- Paste normalization, resend timer, request locking, retry with backoff, idempotency, and diagnostic error codes.
-- Secure auto-registration only after successful mobile ownership verification.
-- New-client profile completion flow with authenticated redirect back to the WHMCS dashboard.
+- Unified mobile OTP and native WHMCS email/password authentication.
 - IPPanel Edge, Kavenegar, and Generic HTTPS SMS providers.
-- Pattern/VerifyLookup and ordinary SMS modes.
-- Kavenegar `token`, `token2`, `token3`, `token10`, and `token20` support.
-- SMS archive, per-message delivery checks, cached provider balance, manual refresh, filtering, search, and pagination.
-- Activity history, rate limiting, OTP hashing, challenge tokens, and WHMCS SSO handoff.
-- WHMCS Module Log diagnostics for provider API calls, authentication, administration, registration, SSO, profile completion, and support-mail operations.
-- Sensitive log redaction for OTP values, API credentials, full mobile numbers, passwords, and email addresses.
-- Persian and English language catalogs. Persian is used only when WHMCS is running in Persian; all other languages fall back to English.
-- Full RTL administration and client UI in Persian, including Persian display digits while preserving ASCII-safe data values.
-- Administrator support-request interface with validated file attachments and delivery through the active WHMCS Mail Provider to `support@arsamnet.com`.
-- Font Awesome icons inherited from the active WHMCS theme and responsive admin/client layouts with no bundled SVG icon dependency.
+- Six-digit OTP AutoFill, paste normalization, retry/backoff, request locking, rate limits, and secure verified-mobile registration.
+- Searchable/paginated SMS archive and activity history, each with its own explicit clear action.
+- Secure stable-channel self-update from the public Arsam Net repository with SHA-256 verification, strict archive validation, pre-update backups, operation locking, and one-click rollback.
+- Support requests are sent only to `support@arsamnet.com` using either the SMTP provider configured in WHMCS or WHMCS PHP Mail.
+- Support messages include sanitized technical diagnostics and recent addon Module Log context. Administrator email addresses are neither displayed in the support UI nor used as recipients/reply-to addresses.
+- Support attachments are validated, sent with the request, archived outside the addon code directory, and downloadable only through an authenticated administrator endpoint.
+- Persian/English administration with Vazirmatn in the addon admin UI, while the client area inherits the active WHMCS theme font.
+- Font Awesome icons inherited from the WHMCS admin/client theme; no bundled SVG icon set.
+- Consistent card spacing, LTR date/time presentation, improved support history, and streamlined Help/Diagnostics UX.
+
+## Secure update channel
+
+The updater is intentionally locked to the designated GitHub release repository and stable manifest defined in `Product::UPDATE_MANIFEST_URL`. That repository must have **Public** visibility; private GitHub repositories cannot be consumed by customer WHMCS installations without credentials:
+
+`https://raw.githubusercontent.com/Arsamnet/sms-otp-login-pro-whmcs/main/updates/stable.json`
+
+The updater accepts packages only from the repository's `main/dist/` path. Before a package is installed it verifies HTTPS, the exact approved host/path, the manifest schema/channel, runtime requirements, SHA-256, ZIP size/count limits, archive paths, symlink safety, required runtime files, and the version embedded in `Product.php`.
+
+Before every automatic update or rollback, the currently installed addon files are snapshotted under the protected shared data directory. The five newest snapshots are retained. Database migrations remain additive; rollback restores addon files and never performs destructive schema downgrades.
+
+Version 1.1.0 introduces the updater itself. Installations upgrading from 1.0.x therefore install 1.1.0 normally once; automatic pre-update rollback snapshots are available for updates performed after 1.1.0 is installed.
+
+## Support and diagnostics
+
+Support requests are always addressed only to `support@arsamnet.com`. Administrators can select:
+
+- **WHMCS SMTP** — uses the SMTP Mail Provider already configured in WHMCS and refuses to send if SMTP is not the active configured provider.
+- **PHP Mail** — uses WHMCS's `PhpMail` provider.
+
+The Help page shows sanitized runtime diagnostics and recent addon Module Log entries. The same technical context is included in support email to reduce back-and-forth during troubleshooting. Secrets, OTPs, credentials, complete mobile numbers, and email addresses are scrubbed by the module logger.
+
+Developer contact: `support@arsamnet.com` — `arsamnet.com`.
 
 ## Logging
 
-`ModuleLogger` uses WHMCS `logModuleCall()` for operational diagnostics. When Module Log is enabled in WHMCS, provider operations such as `send`, `balance`, and `delivery_status`, as well as important authentication, administration, SSO, registration, profile-completion, and support-mail events, are written to the module log.
-
-Sensitive values are masked or removed before logging. A logging failure is fail-safe and must never interrupt the authentication flow.
-
-## Language and display digits
-
-The addon includes dedicated Persian and English language catalogs. Persian UI is enabled only when WHMCS uses Persian. Any non-Persian language uses the English catalog.
-
-Persian UI may display localized Persian digits, but OTP values, mobile numbers submitted to APIs, database identifiers, URLs, request payloads, and persisted numeric values remain ASCII-safe.
+`ModuleLogger` uses WHMCS `logModuleCall()` for operational diagnostics. Provider operations, authentication, administration, SSO, registration, profile completion, update/rollback, and support-mail events are logged when WHMCS Module Log is enabled. Logging failures are fail-safe and never interrupt authentication.
 
 ## Theme integration
 
-The addon does not overwrite WHMCS theme templates. The unified login is implemented through WHMCS hooks and progressive enhancement of the active theme's native login form.
-
-The obsolete `templates/` directory was removed in 1.0.0 because no standalone Smarty template is required at runtime.
-
-## Support mail
-
-Support requests use `WHMCS\Mail\Message` and the active WHMCS Mail Provider. Validated attachments are added directly to the message, and runtime compatibility handling is used for supported WHMCS mail wrapper signatures.
-
-Support-mail success/failure information is recorded in the WHMCS Module Log when module logging is enabled.
+The addon does not overwrite WHMCS theme templates. The client login is progressively enhanced through WHMCS hooks and inherits the active client-area font. Administrator addon pages load Vazirmatn for Persian UI and use Font Awesome already available from WHMCS rather than shipping a separate icon bundle.
 
 ## Installation
 
-Copy `modules/addons/otp_login_pro/` into the same path in your WHMCS installation, then enable the addon from **System Settings → Addon Modules** and assign administrator access permissions as required.
+Extract the deployment ZIP inside the WHMCS `modules/addons/` directory so the final path is:
 
-## Source and public release
+`modules/addons/otp_login_pro/`
 
-The source repository contains tests, development documentation, and release scripts. The distributable package is stored in:
+Then enable the addon from **System Settings → Addon Modules** and assign administrator access permissions.
 
-`dist/sms-otp-login-pro-for-whmcs-v1.0.1.zip`
+## Source and release package
 
-The public ZIP contains only runtime files plus public README and CHANGELOG documents. Development-only files are excluded.
+The source repository includes tests, development documentation, release scripts, and the stable updater manifest. The deployment artifact is:
 
-## Repository workflow
+`dist/sms-otp-login-pro-for-whmcs-v1.1.0.zip`
 
-Version 1.0.0 is the baseline release. All functionality developed before public versioning is included in 1.0.0. There is no automatic deployment or CI/CD process after source code is pushed to GitHub. Release validation and packaging are performed manually with the repository scripts.
-
-## Font packaging note
-
-The administrator addon UI loads Vazirmatn from the project's documented jsDelivr stylesheet. The WHMCS client area never forces the addon font: login, OTP, form controls, and client compatibility UI inherit the active WHMCS theme font.
+It contains a single top-level `otp_login_pro/` directory and excludes development-only tests, Composer metadata, and source documentation.

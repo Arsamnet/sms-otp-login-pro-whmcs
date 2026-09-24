@@ -1,38 +1,22 @@
-# GitHub publishing for v1.0.0
+# GitHub publishing
 
 Repository: `Arsamnet/sms-otp-login-pro-whmcs`
 
-Version 1.0.0 is the baseline production version. The repository uses `main` as the canonical branch. The `release/1.0.0` branch may be retained as a frozen reference for this baseline release.
+`main` is the canonical source/release branch. For the built-in updater to work without customer GitHub credentials, this repository must be set to **Public** visibility before the stable channel is enabled. Release branches such as `release/1.1.0` retain the exact validated source for a published version.
 
-There is intentionally no GitHub Actions CI/CD or post-push deployment workflow for version 1.0.0. Source changes are reviewed and pushed manually. Release verification and packaging are also performed manually.
+There is intentionally no GitHub Actions deployment to customer WHMCS installations. Updates are initiated explicitly by authenticated administrators from the addon and are pulled only from the hard-coded stable manifest.
 
-## Initial local setup
+## Release publication
 
-```bash
-git clone git@github.com:Arsamnet/sms-otp-login-pro-whmcs.git
-cd sms-otp-login-pro-whmcs
-git checkout main
-```
-
-For HTTPS:
+After validation:
 
 ```bash
-git remote set-url origin https://github.com/Arsamnet/sms-otp-login-pro-whmcs.git
+scripts/verify-release.sh
+scripts/build-release.sh
+unzip -t dist/sms-otp-login-pro-for-whmcs-v1.1.0.zip
+sha256sum dist/sms-otp-login-pro-for-whmcs-v1.1.0.zip
 ```
 
-## Publishing baseline version 1.0.0
+Commit the source, exact deployment ZIP, checksum file, and `updates/stable.json` together. The stable manifest SHA-256 must exactly match the committed ZIP.
 
-After validating the source and release ZIP:
-
-```bash
-git checkout main
-git pull origin main
-git tag -a v1.0.0 -m "SMS OTP Login Pro for WHMCS v1.0.0"
-git push origin v1.0.0
-```
-
-The distributable file is:
-
-`dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip`
-
-Recommended repository settings: keep the repository private until commercial release review is complete, protect `main`, and require pull-request review for versions after 1.0.0.
+The updater source and package paths are intentionally restricted to this repository. A private repository will make the unauthenticated raw manifest/package URLs unavailable to installed addons. Do not move stable update packages to a different host without a reviewed updater change and new release.

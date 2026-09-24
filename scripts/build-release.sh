@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="1.0.2"
+VERSION="1.1.0"
 NAME="sms-otp-login-pro-for-whmcs-v${VERSION}"
 STAGE="$(mktemp -d)"
 
@@ -17,7 +17,11 @@ rsync -a \
   "$STAGE/otp_login_pro/"
 
 rm -f "$ROOT/dist/$NAME.zip"
-( cd "$STAGE" && zip -qr -9 "$ROOT/dist/$NAME.zip" otp_login_pro )
+(
+  cd "$STAGE"
+  zip -qr -9 "$ROOT/dist/$NAME.zip" otp_login_pro
+)
+
 unzip -t "$ROOT/dist/$NAME.zip" >/dev/null
 sha256sum "$ROOT/dist/$NAME.zip" | sed "s#  .*#  $NAME.zip#" > "$ROOT/dist/SHA256SUMS.txt"
 

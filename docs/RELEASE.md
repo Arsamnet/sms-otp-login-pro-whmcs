@@ -1,16 +1,16 @@
 # Release process
 
-Version 1.0.0 is the baseline release and includes all functionality developed before public versioning.
-
-1. Update `Product::VERSION`, language labels, README, and CHANGELOG only when the semantic version changes.
+1. Update `Product::VERSION`, `Product::ASSET_VERSION`, language labels, README, CHANGELOG, build scripts, and release tests.
 2. Run `scripts/verify-release.sh`.
-3. Run `scripts/build-release.sh`.
-4. Install the generated ZIP in a staging WHMCS installation.
-5. Verify OTP login, native password login, new-client registration, profile completion, provider calls, delivery status, balance, support mail with attachments, Module Log output, localization, and responsive layouts.
-6. Review the contents of `dist/` and verify the SHA-256 checksum.
-7. Commit and push the validated source to `main`.
-8. Create the release tag manually after staging acceptance.
+3. Run `scripts/build-release.sh` and validate the generated ZIP with `unzip -t` and SHA-256.
+4. Install the ZIP in staging and verify OTP/password login, registration/profile completion, providers, delivery status, balance, archive/history clearing, support SMTP/PHP Mail, attachment downloads, diagnostics, updater/rollback UI, localization, and responsive layouts.
+5. Commit the validated source and exact ZIP to `main` and create/update the release branch.
+6. Only after the package checksum is final, update `updates/stable.json` to that exact version/package/checksum and commit it atomically with the release when possible.
+7. Verify the public raw manifest and package paths after push. The updater must report no update when the installed version equals the stable manifest version.
+8. Create a release tag manually after staging/public-path acceptance when desired.
 
-The repository intentionally has no GitHub Actions CI/CD or automatic deployment workflow for version 1.0.0. Pushing to GitHub does not deploy or mutate the release package.
+The repository intentionally has no automatic deployment to WHMCS installations. Installed addons initiate updates only after an authenticated administrator explicitly clicks the update action.
 
-The public package is a production PHP package, not a binary compiler output. Its ZIP root is `otp_login_pro/`, so it can be extracted directly into the WHMCS `modules/addons/` directory. Tests, source-only agent context, development scripts, PHPUnit configuration, and internal documentation are excluded from the public ZIP.
+The public package contains one top-level `otp_login_pro/` directory. Tests, source-only agent context, development scripts, PHPUnit configuration, Composer development metadata, and internal documentation are excluded from the deployment ZIP.
+
+Rollback snapshots are local to each WHMCS installation and live under the protected shared data directory. Database migrations are additive; file rollback does not perform destructive schema downgrade operations.
