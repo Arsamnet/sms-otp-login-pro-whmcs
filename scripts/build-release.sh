@@ -1,13 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="1.0.0"
 NAME="sms-otp-login-pro-for-whmcs-v${VERSION}"
 STAGE="$(mktemp -d)"
+
 trap 'rm -rf "$STAGE"' EXIT
-mkdir -p "$STAGE/$NAME/modules/addons" "$ROOT/dist"
-rsync -a --exclude tests --exclude phpunit.xml.dist --exclude composer.json "$ROOT/modules/addons/otp_login_pro/" "$STAGE/$NAME/modules/addons/otp_login_pro/"
-cp "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/$NAME/"
-(cd "$STAGE" && zip -qr "$ROOT/dist/$NAME.zip" "$NAME")
+
+mkdir -p "$STAGE/otp_login_pro" "$ROOT/dist"
+
+rsync -a \
+  --exclude tests \
+  --exclude phpunit.xml.dist \
+  --exclude composer.json \
+  "$ROOT/modules/addons/otp_login_pro/" \
+  "$STAGE/otp_login_pro/"
+
+rm -f "$ROOT/dist/$NAME.zip"
+
+(
+  cd "$STAGE"
+  zip -qr -9 "$ROOT/dist/$NAME.zip" otp_login_pro
+)
+
 unzip -t "$ROOT/dist/$NAME.zip" >/dev/null
-echo "$ROOT/dist/$NAME.zip"
+sha256sum "$ROOT/dist/$NAME.zip" | sed "s#  .*#  $NAME.zip#" > "$ROOT/dist/SHA256SUMS.txt"
+
+echo "Release archive: $ROOT/dist/$NAME.zip"
+echo "Archive root: otp_login_pro/"
+cat "$ROOT/dist/SHA256SUMS.txt"

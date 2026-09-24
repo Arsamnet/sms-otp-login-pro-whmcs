@@ -60,7 +60,7 @@ The source repository contains tests, development documentation, and release scr
 
 `dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip`
 
-The public ZIP contains only runtime files plus public README and CHANGELOG documents. Development-only files are excluded.
+The public ZIP is deployment-ready and contains a single top-level `otp_login_pro/` directory. It can be extracted directly inside the WHMCS `modules/addons/` directory. Development-only files and repository documentation are excluded from the ZIP.
 
 ## Repository workflow
 

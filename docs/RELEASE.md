@@ -13,4 +13,4 @@ Version 1.0.0 is the baseline release and includes all functionality developed b
 
 The repository intentionally has no GitHub Actions CI/CD or automatic deployment workflow for version 1.0.0. Pushing to GitHub does not deploy or mutate the release package.
 
-The public package is a production PHP package, not a binary compiler output. Tests, source-only agent context, development scripts, PHPUnit configuration, and internal documentation are excluded from the public ZIP.
+The public package is a production PHP package, not a binary compiler output. Its ZIP root is `otp_login_pro/`, so it can be extracted directly into the WHMCS `modules/addons/` directory. Tests, source-only agent context, development scripts, PHPUnit configuration, and internal documentation are excluded from the public ZIP.

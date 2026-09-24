@@ -34,7 +34,7 @@ No changes yet.
 - Reduced client input focus contrast for better visual consistency with the active WHMCS theme.
 - Standardized all repository and release documentation to English.
 - Removed the obsolete `CHANELOG.md` duplicate and retained `CHANGELOG.md` as the single canonical changelog.
-- Removed the unused GitHub Actions workflow. Version 1.0.0 uses a manual source/release workflow with no post-push CI/CD or deployment process.
+- Removed the unused GitHub Actions workflow. Version 1.0.0 uses a manual source/release workflow with no post-push CI/CD or deployment process.\n- Corrected the public ZIP layout so the archive contains `otp_login_pro/` at its root and can be extracted directly into `modules/addons/`.\n- Removed the stale repository ZIP artifact after detecting transfer/archive integrity issues; release archives must now be regenerated with `scripts/build-release.sh` and validated with `unzip -t` before publishing.
 
 ### Fixed
 - Correct WHMCS Mail wrapper usage with `WHMCS\Mail\Message` and runtime send-signature compatibility.
