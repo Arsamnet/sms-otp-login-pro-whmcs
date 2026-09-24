@@ -260,7 +260,7 @@
 @media(max-width:1100px){.otp_login_pro-help-summary{grid-template-columns:1fr 1fr}.otp_login_pro-help-summary>section:last-child{grid-column:1/-1}}
 @media(max-width:720px){.otp_login_pro-help-summary,.otp_login_pro-support-formgrid{grid-template-columns:1fr}.otp_login_pro-help-summary>section:last-child{grid-column:auto}.otp_login_pro-support-actions .btn{width:100%;justify-content:center}.otp_login_pro-tab{gap:6px}.otp_login_pro-tab .otp_login_pro-ui-icon{width:14px;height:14px}.otp_login_pro-support-meta>div{align-items:flex-start;flex-direction:column;gap:2px}.otp_login_pro-support-meta dd{text-align:start}}
 
-/* 1.1.0 layout, diagnostics, support archive and updater */
+/* 1.1.x layout, diagnostics, support archive and updater */
 .otp_login_pro-admin{--na-section-gap:16px}
 .otp_login_pro-hero{margin-bottom:var(--na-section-gap)}
 .otp_login_pro-notice{margin-bottom:var(--na-section-gap)!important}
@@ -347,3 +347,13 @@
 .otp_login_pro-help-technical .otp_login_pro-log-list>div{grid-template-columns:minmax(140px,.8fr) minmax(130px,.8fr) minmax(0,1.5fr)}
 @media(max-width:1100px){.otp_login_pro-help-technical{grid-template-columns:1fr}.otp_login_pro-help-technical .otp_login_pro-card{height:auto}}
 @media(max-width:720px){.otp_login_pro-help-summary,.otp_login_pro-help-technical,.otp_login_pro-help-technical .otp_login_pro-diagnostics-grid{grid-template-columns:1fr}.otp_login_pro-help-technical .otp_login_pro-log-list>div{grid-template-columns:1fr}}
+
+/* 1.1.1 passive update notice */
+.otp_login_pro-update-notice{display:flex;align-items:center;gap:10px;margin:0 0 var(--na-section-gap);padding:10px 12px;border:1px solid #f7d68a;border-radius:10px;background:#fffbeb;color:#92400e!important;text-decoration:none!important}
+.otp_login_pro-update-notice>.otp_login_pro-ui-icon{color:#d97706}
+.otp_login_pro-update-notice>span{display:grid;gap:2px;min-width:0;flex:1}
+.otp_login_pro-update-notice strong{font-size:12px;line-height:1.6;color:#92400e}
+.otp_login_pro-update-notice small{font-size:10px;line-height:1.6;color:#a16207}
+.otp_login_pro-update-notice__arrow{font-size:11px;opacity:.75}
+.otp_login_pro-admin[dir="rtl"] .otp_login_pro-update-notice__arrow{transform:rotate(180deg)}
+.otp_login_pro-update-notice:hover{background:#fff7d6;border-color:#efc767;color:#78350f!important}

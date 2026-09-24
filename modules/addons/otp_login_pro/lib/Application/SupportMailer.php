@@ -27,14 +27,14 @@ class SupportMailer
     public function administratorInfo()
     {
         $adminId = isset($_SESSION['adminid']) ? (int) $_SESSION['adminid'] : 0;
-        if ($adminId <= 0) { return array('id'=>'0','name'=>''); }
+        if ($adminId <= 0) { return array('id'=>'0','name'=>'','email'=>''); }
         try {
-            $row = Capsule::table('tbladmins')->select('id','firstname','lastname','username')->where('id',$adminId)->first();
-            if (!$row) { return array('id'=>(string)$adminId,'name'=>''); }
+            $row = Capsule::table('tbladmins')->select('id','firstname','lastname','username','email')->where('id',$adminId)->first();
+            if (!$row) { return array('id'=>(string)$adminId,'name'=>'','email'=>''); }
             $name = trim((string)$row->firstname.' '.(string)$row->lastname);
             if ($name === '') { $name = (string)$row->username; }
-            return array('id'=>(string)$row->id,'name'=>$name);
-        } catch (\Exception $e) { return array('id'=>(string)$adminId,'name'=>''); }
+            return array('id'=>(string)$row->id,'name'=>$name,'email'=>isset($row->email)?trim((string)$row->email):'');
+        } catch (\Exception $e) { return array('id'=>(string)$adminId,'name'=>'','email'=>''); }
     }
 
     /** @param string $transport @return string */
@@ -43,8 +43,13 @@ class SupportMailer
         if ((string)$transport === 'phpmail') { return 'PhpMail'; }
         $config = $this->mailConfig();
         $module = isset($config['module']) ? trim((string) $config['module']) : '';
-        if (strtolower($module) !== 'smtp') { throw new \RuntimeException('SUPPORT_SMTP_NOT_CONFIGURED'); }
-        return $module;
+        $normalized = strtolower(preg_replace('/[^a-z]/i', '', $module));
+        // WHMCS 8/9 stores the built-in SMTP provider as `SmtpMail`.
+        // Keep `smtp` as a legacy-compatible alias for older installations.
+        if (!in_array($normalized, array('smtpmail','smtp'), true)) {
+            throw new \RuntimeException('SUPPORT_SMTP_NOT_CONFIGURED');
+        }
+        return $module !== '' ? $module : 'SmtpMail';
     }
 
     /** @return string */
@@ -111,12 +116,19 @@ class SupportMailer
         $admin=$this->administratorInfo();
 
         $message=new \WHMCS\Mail\Message();
-        $message->setType('general');
         $message->addRecipient('to',self::SUPPORT_EMAIL,'Arsam Net Support');
         if ($systemSender['name']!=='') { $message->setFromName($systemSender['name']); }
         if ($systemSender['email']!=='' && filter_var($systemSender['email'],FILTER_VALIDATE_EMAIL)) { $message->setFromEmail($systemSender['email']); }
-        $message->setSubject('['.Product::NAME_EN.']['.$reference.'] '.substr($subject,0,160));
-        $message->setBodyAndPlainText($this->buildBody($body,$context,$reference,$attachments,$admin));
+        // Use the authenticated WHMCS system sender for deliverability. The administrator
+        // becomes Reply-To so replies still return to the person who submitted the request.
+        if (!empty($admin['email']) && filter_var($admin['email'],FILTER_VALIDATE_EMAIL) && method_exists($message,'setReplyTo')) {
+            $message->setReplyTo($admin['email'], isset($admin['name']) ? (string)$admin['name'] : '');
+        }
+        $message->setSubject('['.$reference.'] '.substr($subject,0,160));
+        $bodies=$this->buildBodies($body,$context,$reference,$attachments);
+        // Intentionally bypass WHMCS email templates/global header-footer wrappers.
+        $message->setBody($bodies['html']);
+        $message->setPlainText($bodies['plain']);
         if (method_exists($message,'setHeader')) { $message->setHeader('X-ArsamNet-Support-Reference',$reference); }
 
         $attachmentNames=array();
@@ -199,23 +211,32 @@ class SupportMailer
         return array('name'=>$name!==''?$name:'WHMCS','email'=>$email);
     }
 
-    /** @param string $body @param array<string,string> $context @param string $reference @param array<int,array<string,mixed>> $attachments @param array<string,string> $admin @return string */
-    private function buildBody($body,array $context,$reference,array $attachments,array $admin)
+    /** @param string $body @param array<string,string> $context @param string $reference @param array<int,array<string,mixed>> $attachments @return array<string,string> */
+    private function buildBodies($body,array $context,$reference,array $attachments)
     {
         $e=function($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');};
-        $html='<div style="font-family:Arial,Tahoma,sans-serif;line-height:1.8;color:#1f2937">'
-            .'<h2>'.Product::NAME_EN.' — Support Request</h2>'
-            .'<p><strong>Request Reference:</strong> '.$e($reference).'</p>'
-            .'<p>'.nl2br($e($body)).'</p>'
-            .'<hr><h3>Technical Information</h3><table cellpadding="5" cellspacing="0" border="0">';
-        if (!empty($admin['id'])) { $adminContext=array('Administrator ID'=>$admin['id']); if (!empty($admin['name'])) { $adminContext['Administrator Name']=$admin['name']; } $context=array_merge($adminContext,$context); }
-        foreach ($context as $label=>$value) { $html.='<tr><td valign="top"><strong>'.$e($label).'</strong></td><td><pre style="margin:0;white-space:pre-wrap;font-family:inherit">'.$e($value).'</pre></td></tr>'; }
+        $context=array_merge(array('Request Reference'=>(string)$reference),$context);
+
+        $html='<div style="font-family:Arial,Tahoma,sans-serif;line-height:1.75;color:#1f2937">'
+            .'<p style="white-space:pre-wrap">'.nl2br($e($body)).'</p>'
+            .'<hr><h3 style="margin-bottom:10px">Technical Information</h3><table cellpadding="5" cellspacing="0" border="0">';
+        $plain=(string)$body."\n\nTechnical Information\n---------------------\n";
+        foreach ($context as $label=>$value) {
+            $html.='<tr><td valign="top"><strong>'.$e($label).'</strong></td><td><pre style="margin:0;white-space:pre-wrap;font-family:inherit">'.$e($value).'</pre></td></tr>';
+            $plain.=(string)$label.': '.(string)$value."\n";
+        }
         $html.='</table>';
         if ($attachments) {
-            $html.='<hr><h3>Attachments</h3><ul>';
-            foreach ($attachments as $attachment) { $html.='<li>'.$e(isset($attachment['name'])?$attachment['name']:'').'</li>'; }
+            $html.='<hr><h3 style="margin-bottom:10px">Attachments</h3><ul>';
+            $plain.="\nAttachments\n-----------\n";
+            foreach ($attachments as $attachment) {
+                $name=(string)(isset($attachment['name'])?$attachment['name']:'');
+                $html.='<li>'.$e($name).'</li>';
+                $plain.='- '.$name."\n";
+            }
             $html.='</ul>';
         }
-        return $html.'</div>';
+        return array('html'=>$html.'</div>','plain'=>trim($plain));
     }
+
 }

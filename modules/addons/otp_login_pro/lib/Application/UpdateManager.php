@@ -19,6 +19,7 @@ final class UpdateManager
     const BACKUP_LIMIT = 5;
     const MAX_ARCHIVE_ENTRIES = 2000;
     const MAX_UNCOMPRESSED_BYTES = 104857600; // 100 MiB
+    const CHECK_CACHE_TTL = 3600;
 
     /** @var string */ private $moduleRoot;
     /** @var string */ private $addonsRoot;
@@ -37,12 +38,71 @@ final class UpdateManager
     /** @return array<string,mixed> */
     public function check()
     {
-        $manifest = $this->fetchManifest();
+        try {
+            $manifest = $this->fetchManifest();
+            $this->writeCheckCache(array('manifest'=>$manifest,'error'=>'','checked_at'=>time()));
+            return $this->withInstalledState($manifest);
+        } catch (\Exception $e) {
+            $this->writeCheckCache(array('manifest'=>null,'error'=>$e->getMessage(),'checked_at'=>time()));
+            throw $e;
+        } catch (\Throwable $e) {
+            $this->writeCheckCache(array('manifest'=>null,'error'=>$e->getMessage(),'checked_at'=>time()));
+            throw $e;
+        }
+    }
+
+    /**
+     * Return a cached stable-channel check for passive UI surfaces.
+     * This prevents admin page/widget rendering from contacting GitHub on every request.
+     *
+     * @param int $ttl Cache lifetime in seconds.
+     * @return array<string,mixed>
+     */
+    public function checkCached($ttl = self::CHECK_CACHE_TTL)
+    {
+        $ttl = max(60, (int) $ttl);
+        $cache = $this->readCheckCache();
+        $checkedAt = isset($cache['checked_at']) ? (int) $cache['checked_at'] : 0;
+        if ($checkedAt > 0 && (time() - $checkedAt) < $ttl) {
+            if (isset($cache['manifest']) && is_array($cache['manifest'])) {
+                return $this->withInstalledState($cache['manifest']);
+            }
+            $error = isset($cache['error']) && trim((string)$cache['error']) !== '' ? (string)$cache['error'] : 'UPDATE_MANIFEST_UNAVAILABLE';
+            throw new \RuntimeException($error);
+        }
+        return $this->check();
+    }
+
+    /** @param array<string,mixed> $manifest @return array<string,mixed> */
+    private function withInstalledState(array $manifest)
+    {
         $installed = $this->installedVersion();
         $remote = isset($manifest['version']) ? (string) $manifest['version'] : '';
         $manifest['installed_version'] = $installed;
         $manifest['update_available'] = $remote !== '' && version_compare($remote, $installed, '>');
         return $manifest;
+    }
+
+    /** @return string */
+    private function checkCachePath()
+    {
+        return $this->dataRoot . DIRECTORY_SEPARATOR . 'update-check.json';
+    }
+
+    /** @return array<string,mixed> */
+    private function readCheckCache()
+    {
+        $path = $this->checkCachePath();
+        if (!is_file($path)) { return array(); }
+        $decoded = json_decode((string) @file_get_contents($path), true);
+        return is_array($decoded) ? $decoded : array();
+    }
+
+    /** @param array<string,mixed> $data @return void */
+    private function writeCheckCache(array $data)
+    {
+        $this->protectDataRoot();
+        @file_put_contents($this->checkCachePath(), json_encode($data, JSON_UNESCAPED_SLASHES));
     }
 
     /** @return array<string,mixed> */

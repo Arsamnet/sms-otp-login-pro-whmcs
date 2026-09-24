@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The project follows Sem
 
 No changes yet.
 
+## [1.1.1] - 2026-09-24
+
+### Fixed
+- Fixed WHMCS SMTP detection by recognizing the built-in `SmtpMail` provider stored in `MailConfig`.
+- Support mail now uses the selected WHMCS Mail Provider directly with its active configuration while keeping the message body free of WHMCS template/global header-footer wrappers.
+
+### Changed
+- Support emails use the authenticated WHMCS system sender as From and the submitting administrator's email as Reply-To when available.
+- Activity history displays the WHMCS client name instead of the numeric client ID and supports client-name search.
+- Passive update availability checks are cached and surfaced both in the WHMCS administrator home widget and at the top of addon administration pages.
+- Added a direct Changelog link to the Help/About section.
+
 ## [1.1.0] - 2026-09-24
 
 ### Added

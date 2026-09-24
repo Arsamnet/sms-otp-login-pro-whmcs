@@ -281,6 +281,13 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
                 $balanceService = Container::balance();
                 $snapshot = $balanceService->snapshot();
                 $systemUrl = rtrim((string) Capsule::table('tblconfiguration')->where('setting','SystemURL')->value('value'), '/');
+                $updateVersion = '';
+                try {
+                    $updateManifest = Container::updater()->checkCached();
+                    if (!empty($updateManifest['update_available']) && !empty($updateManifest['version'])) {
+                        $updateVersion = (string) $updateManifest['version'];
+                    }
+                } catch (\Exception $e) {} catch (\Throwable $e) {}
                 return array(
                     'enabled'=>$settings->get('enabled','0') === '1',
                     'provider'=>$provider,
@@ -291,9 +298,10 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
                     'updated_at'=>isset($snapshot['updated_at']) ? (string) $snapshot['updated_at'] : '',
                     'checked_at'=>isset($snapshot['checked_at']) ? (string) $snapshot['checked_at'] : '',
                     'last_status'=>isset($snapshot['last_status']) ? (string) $snapshot['last_status'] : '',
+                    'update_version'=>$updateVersion,
                 );
             } catch (\Exception $e) {
-                return array('enabled'=>false,'provider'=>'','has_key'=>false,'can_refresh'=>false,'balance_endpoint'=>'','balance'=>null,'updated_at'=>'','checked_at'=>'','last_status'=>'');
+                return array('enabled'=>false,'provider'=>'','has_key'=>false,'can_refresh'=>false,'balance_endpoint'=>'','balance'=>null,'updated_at'=>'','checked_at'=>'','last_status'=>'','update_version'=>'');
             }
         }
 
@@ -338,7 +346,14 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
             $widgetStyle = Lang::isRtl()
                 ? 'font-family:Vazirmatn,Tahoma,Arial,sans-serif;font-feature-settings:"ss01","tnum";'
                 : 'font-feature-settings:normal;';
+            $updateHtml = '';
+            if (!empty($data['update_version'])) {
+                $updateHtml = '<a href="addonmodules.php?module=otp_login_pro&tab=updates" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:9px 10px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#92400e;text-decoration:none">'
+                    .'<span><i class="fas fa-cloud-download-alt" aria-hidden="true" style="margin-inline-end:6px"></i>'.$e(Lang::t('widget_update_available',array('version'=>$data['update_version']))).'</span>'
+                    .'<strong>'.$e(Lang::t('widget_update_action')).'</strong></a>';
+            }
             return '<div class="widget-content-padded otp_login_pro-widget" dir="'.(Lang::isRtl()?'rtl':'ltr').'" style="'.$widgetStyle.'">'
+                .$updateHtml
                 .'<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><span>'.$e(Lang::t('card_module_status')).'</span><strong>'.$e($status).'</strong></div>'
                 .'<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><span>'.$e(Lang::t('card_provider')).'</span><strong>'.$e($provider).'</strong></div>'
                 .'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px"><span>'.$e(Lang::t('card_balance')).'</span><span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end"><strong dir="ltr" data-otp_login_pro-widget-balance>'.$e($balanceText).'</strong><span data-otp_login_pro-widget-unit>'.$e($unit).'</span>'

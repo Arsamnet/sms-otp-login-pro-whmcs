@@ -10,7 +10,7 @@ node --check "$MOD/assets/js/login.js"
 node --check "$MOD/assets/js/profile-completion.js"
 python3 -m json.tool "$MOD/whmcs.json" >/dev/null
 
-grep -q "const VERSION = '1.1.0'" "$MOD/lib/Support/Product.php"
+grep -q "const VERSION = '1.1.1'" "$MOD/lib/Support/Product.php"
 grep -q "main/updates/stable.json" "$MOD/lib/Support/Product.php"
 grep -q "support@arsamnet.com" "$MOD/lib/Support/Product.php"
 if grep -R "fonts.googleapis.com\|fonts.gstatic.com" "$MOD/assets"; then echo "Unexpected Google Fonts dependency found" >&2; exit 1; fi

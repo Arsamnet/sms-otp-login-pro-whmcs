@@ -107,6 +107,7 @@ class AdminController
             .' data-pattern-otp-required="'.$this->e($this->t('validation_pattern_otp')).'"'
             .' data-pattern-duplicate="'.$this->e($this->t('validation_pattern_duplicate')).'">';
         $this->renderHeader($all);
+        $this->renderUpdateNotice();
         echo $notice;
         $this->renderTabs($tab);
 
@@ -158,6 +159,23 @@ class AdminController
         echo '<span class="otp_login_pro-status '.($enabled ? 'is-on' : 'is-off').'">'.
             $this->e($enabled ? $this->t('status_active') : $this->t('status_inactive')).'</span>';
         echo '</header>';
+    }
+
+    /** Render a passive cached update notice above every addon page when a newer stable release exists. @return void */
+    private function renderUpdateNotice()
+    {
+        try {
+            $manifest = Container::updater()->checkCached();
+            if (empty($manifest['update_available']) || empty($manifest['version'])) { return; }
+            echo '<a class="otp_login_pro-update-notice" href="'.$this->e($this->url('updates')).'">'
+                .$this->faIcon('update','otp_login_pro-ui-icon')
+                .'<span><strong>'.$this->e(Lang::t('update_notice_available',array('version'=>$manifest['version']))).'</strong><small>'.$this->e($this->t('update_notice_action')).'</small></span>'
+                .'<i class="fas fa-chevron-right otp_login_pro-update-notice__arrow" aria-hidden="true"></i></a>';
+        } catch (\Exception $e) {
+            return;
+        } catch (\Throwable $e) {
+            return;
+        }
     }
 
     /**
@@ -436,7 +454,8 @@ class AdminController
         } else {
             foreach($rows as $r){
                 $statusKey = in_array($r->status, array('success','failure','info'), true) ? $r->status : 'info';
-                echo '<tr><td>'.$this->dateTime($r->created_at).'</td><td>'.$this->e($this->auditEventLabel($r->event_name)).'</td><td><span class="otp_login_pro-pill is-'.$this->e($statusKey).'">'.$this->e($this->t('status_'.$statusKey)).'</span></td><td>'.($r->client_id?(int)$r->client_id:'-').'</td><td>'.$this->e($this->auditDetailLabel($r->message)).'</td></tr>';
+                $clientName = trim((string)(isset($r->client_firstname)?$r->client_firstname:'').' '.(string)(isset($r->client_lastname)?$r->client_lastname:''));
+                echo '<tr><td>'.$this->dateTime($r->created_at).'</td><td>'.$this->e($this->auditEventLabel($r->event_name)).'</td><td><span class="otp_login_pro-pill is-'.$this->e($statusKey).'">'.$this->e($this->t('status_'.$statusKey)).'</span></td><td>'.$this->e($clientName!==''?$clientName:'—').'</td><td>'.$this->e($this->auditDetailLabel($r->message)).'</td></tr>';
             }
         }
         echo '</tbody></table></div>';
@@ -500,7 +519,7 @@ class AdminController
         $transport = (string) $settings->get('support_mail_transport','smtp');
         if (!in_array($transport,array('smtp','phpmail'),true)) { $transport='smtp'; }
         $mailer = Container::supportMailer();
-        try { $provider = $mailer->providerName($transport); }
+        try { $provider = $mailer->providerName($transport); if (strtolower(preg_replace('/[^a-z]/i','',$provider)) === 'smtpmail') { $provider = 'SMTP'; } elseif (strtolower($provider) === 'phpmail') { $provider = 'PHP Mail'; } }
         catch (\Exception $e) { $provider = $this->t('not_available'); }
         catch (\Throwable $e) { $provider = $this->t('not_available'); }
         $diagnostics = Container::supportDiagnostics();
@@ -565,7 +584,7 @@ class AdminController
         }
         echo '</div></section>';
 
-        echo '<section class="otp_login_pro-card otp_login_pro-about-card"><div class="otp_login_pro-help-title">'.$this->faIcon('contact','otp_login_pro-ui-icon').'<h4>'.$this->e($this->t('about_title')).'</h4></div><dl class="otp_login_pro-info"><div><dt>'.$this->e($this->t('about_product')).'</dt><dd>'.$this->e($this->t('module_name')).'</dd></div><div><dt>'.$this->e($this->t('about_version')).'</dt><dd dir="ltr">'.Product::VERSION.'</dd></div><div><dt>'.$this->e($this->t('about_author')).'</dt><dd>'.$this->e($this->t('about_author_value')).'</dd></div><div><dt>'.$this->e($this->t('developer_support_email')).'</dt><dd dir="ltr"><a href="mailto:'.Product::SUPPORT_EMAIL.'">'.Product::SUPPORT_EMAIL.'</a></dd></div><div><dt>'.$this->e($this->t('developer_website')).'</dt><dd dir="ltr"><a href="https://'.Product::DEVELOPER_DOMAIN.'" target="_blank" rel="noopener noreferrer">'.Product::DEVELOPER_DOMAIN.'</a></dd></div></dl></section>';
+        echo '<section class="otp_login_pro-card otp_login_pro-about-card"><div class="otp_login_pro-help-title">'.$this->faIcon('contact','otp_login_pro-ui-icon').'<h4>'.$this->e($this->t('about_title')).'</h4></div><dl class="otp_login_pro-info"><div><dt>'.$this->e($this->t('about_product')).'</dt><dd>'.$this->e($this->t('module_name')).'</dd></div><div><dt>'.$this->e($this->t('about_version')).'</dt><dd dir="ltr">'.Product::VERSION.'</dd></div><div><dt>'.$this->e($this->t('about_author')).'</dt><dd>'.$this->e($this->t('about_author_value')).'</dd></div><div><dt>'.$this->e($this->t('developer_support_email')).'</dt><dd dir="ltr"><a href="mailto:'.Product::SUPPORT_EMAIL.'">'.Product::SUPPORT_EMAIL.'</a></dd></div><div><dt>'.$this->e($this->t('developer_website')).'</dt><dd dir="ltr"><a href="https://'.Product::DEVELOPER_DOMAIN.'" target="_blank" rel="noopener noreferrer">'.Product::DEVELOPER_DOMAIN.'</a></dd></div><div><dt>'.$this->e($this->t('changelog_label')).'</dt><dd dir="ltr"><a href="'.Product::CHANGELOG_URL.'" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a></dd></div></dl></section>';
     }
 
     /**
@@ -989,6 +1008,7 @@ class AdminController
             'download'=>'fa-download',
             'contact'=>'fa-address-card',
             'repo'=>'fa-code-branch',
+            'changelog'=>'fa-list-alt',
         );
         $icon = isset($map[$name]) ? $map[$name] : 'fa-circle';
         $extra = trim((string) $extraClass);

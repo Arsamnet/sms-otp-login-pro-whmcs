@@ -1,1 +1,1 @@
-c4d79cffe409ce4f366d21f3107f26d85c2896a41f2615bbb4f9354dc1bb76aa  sms-otp-login-pro-for-whmcs-v1.1.0.zip
+857b44e319ec14404e8f18b57aa0f1db44d26ab56067655ba43a92cc7e18030a  sms-otp-login-pro-for-whmcs-v1.1.1.zip

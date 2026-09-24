@@ -77,9 +77,11 @@ class AuditRepository
      */
     public function history($limit = 25, $offset = 0, $status = '', $event = '', $search = '')
     {
-        $query = Capsule::table(self::TABLE);
+        $query = Capsule::table(self::TABLE . ' as a')
+            ->leftJoin('tblclients as c', 'c.id', '=', 'a.client_id')
+            ->select('a.*', 'c.firstname as client_firstname', 'c.lastname as client_lastname');
         $this->applyFilters($query, $status, $event, $search);
-        return $query->orderBy('id', 'desc')
+        return $query->orderBy('a.id', 'desc')
             ->offset(max(0, (int) $offset))
             ->limit(max(1, min(200, (int) $limit)))
             ->get();
@@ -95,9 +97,10 @@ class AuditRepository
      */
     public function countFiltered($status = '', $event = '', $search = '')
     {
-        $query = Capsule::table(self::TABLE);
+        $query = Capsule::table(self::TABLE . ' as a')
+            ->leftJoin('tblclients as c', 'c.id', '=', 'a.client_id');
         $this->applyFilters($query, $status, $event, $search);
-        return (int) $query->count();
+        return (int) $query->count('a.id');
     }
 
     /**
@@ -145,18 +148,20 @@ class AuditRepository
         $search = trim((string) $search);
 
         if ($status !== '') {
-            $query->where('status', $status);
+            $query->where('a.status', $status);
         }
         if ($event !== '') {
-            $query->where('event_name', $event);
+            $query->where('a.event_name', $event);
         }
         if ($search !== '') {
             $needle = '%' . substr($search, 0, 100) . '%';
             $query->where(function ($nested) use ($needle, $search) {
-                $nested->where('event_name', 'like', $needle)
-                    ->orWhere('message', 'like', $needle);
+                $nested->where('a.event_name', 'like', $needle)
+                    ->orWhere('a.message', 'like', $needle)
+                    ->orWhere('c.firstname', 'like', $needle)
+                    ->orWhere('c.lastname', 'like', $needle);
                 if (ctype_digit($search)) {
-                    $nested->orWhere('client_id', (int) $search);
+                    $nested->orWhere('a.client_id', (int) $search);
                 }
             });
         }
