@@ -8,19 +8,15 @@
     --otp-login-accent-hover: #ff6c3f;
     --otp-login-border: var(--arsam-border, var(--border, #e4e4e7));
     --otp-login-muted: var(--arsam-muted, var(--text-muted, #74767d));
-    width:100%;max-width:540px;margin-right:auto;margin-left:auto;font-family:inherit;color:inherit
+    width:100%;max-width:540px;margin-right:auto;margin-left:auto;font-family:inherit!important;color:inherit
 }
 
-.otp_login_pro-unified[dir="rtl"] {
-    font-family:"Vazirmatn","Vazir",Tahoma,Arial,sans-serif;
-    font-feature-settings:"ss01","tnum";
-    -moz-font-feature-settings:"ss01","tnum";
-    -webkit-font-feature-settings:"ss01","tnum";
-}
-.otp_login_pro-unified[dir="ltr"] {
-    font-feature-settings:normal;
-    -moz-font-feature-settings:normal;
-    -webkit-font-feature-settings:normal;
+.otp_login_pro-unified input,
+.otp_login_pro-unified select,
+.otp_login_pro-unified textarea,
+.otp_login_pro-unified button,
+.otp_login_pro-unified .btn {
+    font-family:inherit!important;
 }
 .otp_login_pro-unified *, .otp_login_pro-unified *::before, .otp_login_pro-unified *::after{box-sizing:border-box}
 .otp_login_pro-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 auto 12px;padding:4px;border:1px solid var(--otp-login-border);border-radius:10px;background:var(--bg-muted,#f6f7f8);overflow:hidden}
@@ -53,7 +49,6 @@
 .otp_login_pro-theme--nexus .otp_login_pro-tabs,.otp_login_pro-auto-theme .otp_login_pro-tabs{font-family:inherit}
 @media(max-width:575.98px){.otp_login_pro-unified{max-width:100%}.otp_login_pro-tabs{margin-right:0;margin-left:0}.otp_login_pro-actions{align-items:stretch;flex-direction:column;gap:2px}.otp_login_pro-link{width:100%;justify-content:center}}
 
-/* 1.0.0 accessibility/responsive refinements */
+/* 1.0.1 accessibility/responsive refinements */
 .otp_login_pro-unified input.form-control:focus,.otp_login_pro-unified select.form-control:focus,.otp_login_pro-unified textarea.form-control:focus{outline:0!important;border-color:#cfd6df!important;box-shadow:0 0 0 2px rgba(255,84,41,.035)!important}
-.otp_login_pro-unified[dir="rtl"]{font-family:"Vazirmatn","Vazir",Tahoma,Arial,sans-serif;font-feature-settings:"ss01" 1}
 @media(max-width:420px){.otp_login_pro-tabs{gap:3px}.otp_login_pro-tab{font-size:12px;padding-inline:8px}.otp_login_pro-otp-card .card-body{padding-inline:16px!important}}

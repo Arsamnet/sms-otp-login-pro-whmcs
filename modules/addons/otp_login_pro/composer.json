@@ -1,0 +1,25 @@
+{
+  "name": "otp_login_pro/whmcs-otp",
+  "description": "SMS OTP Login Pro for WHMCS 1.0.1 source development dependencies.",
+  "type": "project",
+  "license": "proprietary",
+  "authors": [
+    {
+      "name": "Arsam Net"
+    }
+  ],
+  "require": {
+    "php": ">=7.2"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^8.5 || ^9.6"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "OtpLoginPro\\WhmcsOtp\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}

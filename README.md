@@ -1,12 +1,12 @@
 # SMS OTP Login Pro for WHMCS
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Author:** Arsam Net  
 **Module ID:** `otp_login_pro`
 
 SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## Version 1.0.0 features
+## Version 1.0.1 features
 
 - Unified responsive login page with SMS OTP and native WHMCS email/password authentication.
 - Mobile-number-only OTP flow with Iranian mobile normalization and duplicate-client protection.
@@ -58,9 +58,9 @@ Copy `modules/addons/otp_login_pro/` into the same path in your WHMCS installati
 
 The source repository contains tests, development documentation, and release scripts. The distributable package is stored in:
 
-`dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip`
+`dist/sms-otp-login-pro-for-whmcs-v1.0.1.zip`
 
-The public ZIP is deployment-ready and contains a single top-level `otp_login_pro/` directory. It can be extracted directly inside the WHMCS `modules/addons/` directory. Development-only files and repository documentation are excluded from the ZIP.
+The public ZIP contains only runtime files plus public README and CHANGELOG documents. Development-only files are excluded.
 
 ## Repository workflow
 
@@ -68,4 +68,4 @@ Version 1.0.0 is the baseline release. All functionality developed before public
 
 ## Font packaging note
 
-The runtime does not request fonts from external CDNs. It uses locally available `Vazirmatn`/`Vazir` or the active WHMCS theme/system fallback fonts. Licensed local Vazirmatn files may be bundled under `assets/fonts/` during the organization's packaging process when required.
+The administrator addon UI loads Vazirmatn from the project's documented jsDelivr stylesheet. The WHMCS client area never forces the addon font: login, OTP, form controls, and client compatibility UI inherit the active WHMCS theme font.

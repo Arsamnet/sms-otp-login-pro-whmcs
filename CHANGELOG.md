@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The project follows Sem
 
 No changes yet.
 
+## [1.0.1] - 2026-09-24
+
+### Fixed
+- Load Vazirmatn explicitly in the WHMCS administrator addon UI and admin dashboard widget so Persian administration text renders with the intended font.
+- Remove addon font and OpenType typography overrides from the client area; OTP/login controls now inherit the active WHMCS theme font, including form controls and buttons.
+- Bump the asset cache key so existing installations receive the corrected typography CSS immediately after upgrade.
+
 ## [1.0.0] - 2026-09-24
 
 ### Added
@@ -35,8 +42,6 @@ No changes yet.
 - Standardized all repository and release documentation to English.
 - Removed the obsolete `CHANELOG.md` duplicate and retained `CHANGELOG.md` as the single canonical changelog.
 - Removed the unused GitHub Actions workflow. Version 1.0.0 uses a manual source/release workflow with no post-push CI/CD or deployment process.
-- Corrected the public ZIP layout so the archive contains `otp_login_pro/` at its root and can be extracted directly into `modules/addons/`.
-- Removed the stale repository ZIP artifact after detecting transfer/archive integrity issues; release archives must now be regenerated with `scripts/build-release.sh` and validated with `unzip -t` before publishing.
 
 ### Fixed
 - Correct WHMCS Mail wrapper usage with `WHMCS\Mail\Message` and runtime send-signature compatibility.
