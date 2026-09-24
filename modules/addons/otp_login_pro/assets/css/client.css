@@ -1,0 +1,9 @@
+/* SMS OTP Login Pro 1.0.0 — minimal client-area compatibility */
+@media (max-width:767.98px){
+  .arsam-header__account{position:relative;z-index:1010}
+  .arsam-header__account-button{width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:inline-grid!important;place-items:center!important;border-radius:9px!important}
+  .arsam-header__account-button .arsam-header__portal-text,.arsam-header__account-button .arsam-header__account-arrow{display:none!important}
+  .arsam-header__account-button::before{content:"";width:20px;height:20px;background:currentColor;mask:url("../icons/menu-dots.svg") center/contain no-repeat;-webkit-mask:url("../icons/menu-dots.svg") center/contain no-repeat}
+  .arsam-header__account-menu{z-index:1020!important;max-width:calc(100vw - 24px)!important}
+}
+html[lang="fa"] .otp_login_pro-client-fa,.otp_login_pro-client-fa{font-feature-settings:"ss01" 1}

@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to this project are documented here. The project follows Semantic Versioning.
+
+## [Unreleased]
+
+No changes yet.
+
+## [1.0.0] - 2026-09-24
+
+### Added
+- Unified responsive WHMCS login with mobile SMS OTP and native email/password tabs.
+- Mobile-only OTP identity flow with Iranian mobile normalization and duplicate-client protection.
+- Six-digit iOS/Android/PWA OTP AutoFill, paste normalization, resend timer, request locking, retry/backoff, idempotency, and diagnostic error codes.
+- Verified-mobile auto-registration after successful OTP verification and profile-completion workflow.
+- IPPanel Edge, Kavenegar, and Generic HTTPS providers with extensible provider interfaces.
+- Pattern/VerifyLookup and ordinary SMS modes; Kavenegar token/token2/token3/token10/token20 support.
+- SMS archive, per-message delivery status checks, cached provider balance with manual AJAX refresh, search, filters, and pagination.
+- Activity history, rate limits, OTP hashing, challenge tokens, and WHMCS SSO handoff.
+- WHMCS Module Log diagnostics for provider API calls, authentication, administration, SSO, registration, profile completion, and support-mail operations.
+- Safe log redaction/masking for credentials, OTPs, mobile numbers, and email addresses.
+- Persian and English language catalogs; Persian RTL UI and Persian display digits while preserving ASCII-safe data values.
+- Administrator support-request form with validated attachments, request references, support history, and active WHMCS Mail Provider delivery to support@arsamnet.com.
+- Local SVG icon assets, improved dashboard/help/support UI, and responsive layouts for admin and client areas.
+- Isolated mobile account-menu trigger for the Arsam Net client header without changing the primary site menu.
+- Source/public-release separation, release build scripts, verification scripts, development documentation, and GitHub publishing instructions.
+
+### Changed
+- Promoted all pre-release functionality to the production baseline version 1.0.0.
+- Reworked Help & About into task-oriented guidance plus a full-width ticket-style support workflow.
+- Replaced placeholder dashboard/refresh graphics with self-contained local SVG icons.
+- Removed external Google Fonts imports; runtime UI now has no remote font request.
+- Standardized non-Persian language fallback to English.
+- Reduced client input focus contrast for better visual consistency with the active WHMCS theme.
+
+### Fixed
+- Correct WHMCS Mail wrapper usage with `WHMCS\Mail\Message` and runtime send-signature compatibility.
+- SSO destination handling, email/password fallback routing, duplicate mobile resolution, Pattern variable handling, and IPPanel delivery reporting issues found during 0.1.0 development.
+- New-client profile redirect so completing the profile returns the authenticated client to the dashboard without another OTP challenge.
+
+### Security
+- Sensitive diagnostics are scrubbed before Module Log writes.
+- OTPs are stored only as hashes and API keys use WHMCS encryption.
+- Support attachments enforce count, per-file/total-size, type, and sensitive-file restrictions.
+- Provider/API logging failures are fail-safe and never interrupt authentication.

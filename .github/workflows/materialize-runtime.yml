@@ -1,0 +1,49 @@
+name: Materialize runtime source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip'
+      - '.github/workflows/materialize-runtime.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract runtime package
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .runtime-extract
+          mkdir -p .runtime-extract
+          unzip -q dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip -d .runtime-extract
+          root="$(find .runtime-extract -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$root"
+          test -d "$root/modules/addons/otp_login_pro"
+          mkdir -p modules/addons
+          rm -rf modules/addons/otp_login_pro
+          cp -a "$root/modules/addons/otp_login_pro" modules/addons/
+          rm -rf .runtime-extract
+
+      - name: Commit materialized runtime source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/addons/otp_login_pro
+          if git diff --cached --quiet; then
+            echo "Runtime tree already materialized."
+            exit 0
+          fi
+          git commit -m "chore: materialize v1.0.0 runtime source"
+          git push
