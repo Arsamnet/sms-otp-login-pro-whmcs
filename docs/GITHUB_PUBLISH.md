@@ -1,19 +1,17 @@
-# Publish v1.0.0 to GitHub
+# GitHub publishing for v1.0.0
 
-Target repository: `Arsamnet/sms-otp-login-pro-whmcs`
+Repository: `Arsamnet/sms-otp-login-pro-whmcs`
 
-Create an empty repository in the Arsamnet organization first, then from this source directory run:
+Version 1.0.0 is the baseline production version. The repository uses `main` as the canonical branch. The `release/1.0.0` branch may be retained as a frozen reference for this baseline release.
+
+There is intentionally no GitHub Actions CI/CD or post-push deployment workflow for version 1.0.0. Source changes are reviewed and pushed manually. Release verification and packaging are also performed manually.
+
+## Initial local setup
 
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "Release SMS OTP Login Pro for WHMCS v1.0.0"
-git remote add origin git@github.com:Arsamnet/sms-otp-login-pro-whmcs.git
-git push -u origin main
-
-git tag -a v1.0.0 -m "SMS OTP Login Pro for WHMCS v1.0.0"
-git push origin v1.0.0
+git clone git@github.com:Arsamnet/sms-otp-login-pro-whmcs.git
+cd sms-otp-login-pro-whmcs
+git checkout main
 ```
 
 For HTTPS:
@@ -22,4 +20,19 @@ For HTTPS:
 git remote set-url origin https://github.com/Arsamnet/sms-otp-login-pro-whmcs.git
 ```
 
-Recommended repository settings: private until commercial release review is complete; protect `main`; require pull-request review for subsequent versions; publish the file from `dist/` as the v1.0.0 release asset.
+## Publishing baseline version 1.0.0
+
+After validating the source and release ZIP:
+
+```bash
+git checkout main
+git pull origin main
+git tag -a v1.0.0 -m "SMS OTP Login Pro for WHMCS v1.0.0"
+git push origin v1.0.0
+```
+
+The distributable file is:
+
+`dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip`
+
+Recommended repository settings: keep the repository private until commercial release review is complete, protect `main`, and require pull-request review for versions after 1.0.0.
