@@ -4,7 +4,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MOD="$ROOT/modules/addons/otp_login_pro"
 
 find "$MOD" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
-php "$MOD/tests/smoke.php"\nphp "$MOD/tests/security_1_2_smoke.php"
+php "$MOD/tests/smoke.php"
+php "$MOD/tests/security_1_2_smoke.php"
 node --check "$MOD/assets/js/admin.js"
 node --check "$MOD/assets/js/login.js"
 node --check "$MOD/assets/js/profile-completion.js"
@@ -20,7 +21,7 @@ if find "$MOD" -type f -name '*.svg' | grep -q .; then echo "Bundled SVG icon de
 if grep -R "assets/icons\|mask:url" "$MOD" --exclude='smoke.php' --exclude='release_1_1_smoke.php'; then echo "Legacy SVG icon reference found" >&2; exit 1; fi
 if [ -d "$MOD/templates" ]; then echo "Unused templates directory present" >&2; exit 1; fi
 
-echo "Release verification passed."
+if grep -RInE '(^|[^[:alnum:]_])(eval|exec|shell_exec|system|passthru|proc_open|popen|unserialize|extract)[[:space:]]*\(' "$MOD" --include='*.php'; then echo "Dangerous PHP primitive found" >&2; exit 1; fi
+if grep -RInE 'localStorage|sessionStorage|document\.cookie|innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(' "$MOD/assets/js"; then echo "Unsafe browser storage or DOM sink found" >&2; exit 1; fi
 
-if grep -RInE '\\b(eval|exec|shell_exec|system|passthru|proc_open|popen|unserialize|extract)\\s*\\(' "$MOD" --include='*.php'; then echo "Dangerous PHP primitive found" >&2; exit 1; fi
-if grep -RInE 'localStorage|sessionStorage|document\\.cookie|innerHTML|outerHTML|insertAdjacentHTML|document\\.write|eval\\(' "$MOD/assets/js"; then echo "Unsafe browser storage or DOM sink found" >&2; exit 1; fi
+echo "Release verification passed."
