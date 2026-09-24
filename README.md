@@ -4,46 +4,68 @@
 **Author:** Arsam Net  
 **Module ID:** `otp_login_pro`
 
-Production baseline for secure WHMCS client authentication with mobile SMS OTP alongside the native email/password flow.
+SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## امکانات نسخه ۱.۰.۰
+## Version 1.0.0 features
 
-- صفحه ورود یکپارچه و واکنش‌گرا با ورود پیامکی و ورود استاندارد WHMCS.
-- ورود OTP فقط با شماره موبایل، AutoFill شش‌رقمی، Retry کنترل‌شده و کدهای خطای قابل رهگیری.
-- ثبت‌نام امن کاربر جدید فقط پس از تأیید شماره و هدایت به تکمیل پروفایل.
-- IPPanel، Kavenegar و Generic HTTPS، حالت Pattern/Lookup و پیامک عادی.
-- Kavenegar VerifyLookup با token، token2، token3، token10 و token20.
-- آرشیو پیامک، Delivery Check دستی، اعتبار Cache‌شده و Refresh دستی.
-- تاریخچه فعالیت‌ها، Rate Limit، Idempotency، Hash شدن OTP و SSO رسمی WHMCS.
-- ثبت Request/Response سرویس‌دهنده و رویدادهای کلیدی در WHMCS Module Log با Mask/Redact داده‌های حساس.
-- مدیریت فارسی/انگلیسی، RTL کامل در فارسی، ارقام نمایشی فارسی و رابط Responsive.
-- فرم پشتیبانی مدیریتی با ضمیمه فایل و ارسال از Mail Provider تنظیم‌شده WHMCS به `support@arsamnet.com`.
-- آیکون‌های SVG محلی و بدون وابستگی شبکه‌ای.
+- Unified responsive login page with SMS OTP and native WHMCS email/password authentication.
+- Mobile-number-only OTP flow with Iranian mobile normalization and duplicate-client protection.
+- Six-digit OTP AutoFill support for iOS Safari, Android Chrome, and PWA environments.
+- Paste normalization, resend timer, request locking, retry with backoff, idempotency, and diagnostic error codes.
+- Secure auto-registration only after successful mobile ownership verification.
+- New-client profile completion flow with authenticated redirect back to the WHMCS dashboard.
+- IPPanel Edge, Kavenegar, and Generic HTTPS SMS providers.
+- Pattern/VerifyLookup and ordinary SMS modes.
+- Kavenegar `token`, `token2`, `token3`, `token10`, and `token20` support.
+- SMS archive, per-message delivery checks, cached provider balance, manual refresh, filtering, search, and pagination.
+- Activity history, rate limiting, OTP hashing, challenge tokens, and WHMCS SSO handoff.
+- WHMCS Module Log diagnostics for provider API calls, authentication, administration, registration, SSO, profile completion, and support-mail operations.
+- Sensitive log redaction for OTP values, API credentials, full mobile numbers, passwords, and email addresses.
+- Persian and English language catalogs. Persian is used only when WHMCS is running in Persian; all other languages fall back to English.
+- Full RTL administration and client UI in Persian, including Persian display digits while preserving ASCII-safe data values.
+- Administrator support-request interface with validated file attachments and delivery through the active WHMCS Mail Provider to `support@arsamnet.com`.
+- Local SVG icon assets and responsive admin/client layouts with no remote icon dependency.
 
 ## Logging
 
-`ModuleLogger` از `logModuleCall()` استفاده می‌کند. وقتی Module Log در WHMCS فعال باشد، عملیات Provider (`send`, `balance`, `delivery_status`) و رویدادهای مهم Authentication/Admin/Support ثبت می‌شوند. API key، OTP، رمز عبور، موبایل کامل و ایمیل کامل پیش از ثبت حذف یا Mask می‌شوند. Logging هیچ‌گاه نباید مسیر اصلی ورود را متوقف کند.
+`ModuleLogger` uses WHMCS `logModuleCall()` for operational diagnostics. When Module Log is enabled in WHMCS, provider operations such as `send`, `balance`, and `delivery_status`, as well as important authentication, administration, SSO, registration, profile-completion, and support-mail events, are written to the module log.
 
-## Language and digits
+Sensitive values are masked or removed before logging. A logging failure is fail-safe and must never interrupt the authentication flow.
 
-در زبان فارسی رابط افزونه فارسی و RTL است و متن‌های نمایشی به ارقام فارسی تبدیل می‌شوند. مقدار واقعی فیلدهای OTP/موبایل، شناسه‌ها و Payloadهای API تغییر نمی‌کنند. برای هر زبان غیر فارسی، افزونه از کاتالوگ انگلیسی استفاده می‌کند.
+## Language and display digits
+
+The addon includes dedicated Persian and English language catalogs. Persian UI is enabled only when WHMCS uses Persian. Any non-Persian language uses the English catalog.
+
+Persian UI may display localized Persian digits, but OTP values, mobile numbers submitted to APIs, database identifiers, URLs, request payloads, and persisted numeric values remain ASCII-safe.
 
 ## Theme integration
 
-افزونه فایل‌های قالب WHMCS را بازنویسی نمی‌کند. صفحه ورود به‌صورت Progressive Enhancement فرم Native قالب فعال را استفاده می‌کند. دایرکتوری قدیمی `templates/` در 1.0.0 حذف شده، چون هیچ Template مستقل Smarty در Runtime استفاده نمی‌شود.
+The addon does not overwrite WHMCS theme templates. The unified login is implemented through WHMCS hooks and progressive enhancement of the active theme's native login form.
+
+The obsolete `templates/` directory was removed in 1.0.0 because no standalone Smarty template is required at runtime.
 
 ## Support mail
 
-درخواست پشتیبانی از `WHMCS\Mail\Message` و Mail Provider فعال WHMCS استفاده می‌کند، ضمیمه‌ها به Message اضافه می‌شوند و امضای متد `send()` در Runtime برای سازگاری Wrapperهای WHMCS بررسی می‌شود. نتیجه موفق/ناموفق و نوع Signature انتخاب‌شده در Module Log ثبت می‌شود.
+Support requests use `WHMCS\Mail\Message` and the active WHMCS Mail Provider. Validated attachments are added directly to the message, and runtime compatibility handling is used for supported WHMCS mail wrapper signatures.
+
+Support-mail success/failure information is recorded in the WHMCS Module Log when module logging is enabled.
 
 ## Installation
 
-محتویات `modules/addons/otp_login_pro/` را در همان مسیر WHMCS قرار دهید، سپس از **System Settings → Addon Modules** افزونه را فعال و سطح دسترسی مدیران را تنظیم کنید.
+Copy `modules/addons/otp_login_pro/` into the same path in your WHMCS installation, then enable the addon from **System Settings → Addon Modules** and assign administrator access permissions as required.
 
-## Source vs public release
+## Source and public release
 
-پروژه منبع شامل تست‌ها، docs و scripts است. بسته عمومی در `dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip` فقط فایل‌های لازم برای Runtime به‌همراه README و CHANGELOG را دارد.
+The source repository contains tests, development documentation, and release scripts. The distributable package is stored in:
+
+`dist/sms-otp-login-pro-for-whmcs-v1.0.0.zip`
+
+The public ZIP contains only runtime files plus public README and CHANGELOG documents. Development-only files are excluded.
+
+## Repository workflow
+
+Version 1.0.0 is the baseline release. All functionality developed before public versioning is included in 1.0.0. There is no automatic deployment or CI/CD process after source code is pushed to GitHub. Release validation and packaging are performed manually with the repository scripts.
 
 ## Font packaging note
 
-Runtime هیچ فونتی را از اینترنت فراخوانی نمی‌کند و از `Vazirmatn`/`Vazir` نصب‌شده روی سیستم یا فونت قالب فعال با fallback امن استفاده می‌کند. برای توزیع تجاری می‌توان فایل‌های دارای مجوز Vazirmatn را در مرحله بسته‌بندی داخلی سازمان به `assets/fonts/` اضافه و `@font-face` را به آن مسیر متصل کرد.
+The runtime does not request fonts from external CDNs. It uses locally available `Vazirmatn`/`Vazir` or the active WHMCS theme/system fallback fonts. Licensed local Vazirmatn files may be bundled under `assets/fonts/` during the organization's packaging process when required.

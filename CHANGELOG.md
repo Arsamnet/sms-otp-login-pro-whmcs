@@ -14,16 +14,16 @@ No changes yet.
 - Six-digit iOS/Android/PWA OTP AutoFill, paste normalization, resend timer, request locking, retry/backoff, idempotency, and diagnostic error codes.
 - Verified-mobile auto-registration after successful OTP verification and profile-completion workflow.
 - IPPanel Edge, Kavenegar, and Generic HTTPS providers with extensible provider interfaces.
-- Pattern/VerifyLookup and ordinary SMS modes; Kavenegar token/token2/token3/token10/token20 support.
+- Pattern/VerifyLookup and ordinary SMS modes; Kavenegar `token`, `token2`, `token3`, `token10`, and `token20` support.
 - SMS archive, per-message delivery status checks, cached provider balance with manual AJAX refresh, search, filters, and pagination.
 - Activity history, rate limits, OTP hashing, challenge tokens, and WHMCS SSO handoff.
 - WHMCS Module Log diagnostics for provider API calls, authentication, administration, SSO, registration, profile completion, and support-mail operations.
-- Safe log redaction/masking for credentials, OTPs, mobile numbers, and email addresses.
+- Safe log redaction/masking for credentials, OTPs, mobile numbers, passwords, and email addresses.
 - Persian and English language catalogs; Persian RTL UI and Persian display digits while preserving ASCII-safe data values.
-- Administrator support-request form with validated attachments, request references, support history, and active WHMCS Mail Provider delivery to support@arsamnet.com.
+- Administrator support-request form with validated attachments, request references, support history, and active WHMCS Mail Provider delivery to `support@arsamnet.com`.
 - Local SVG icon assets, improved dashboard/help/support UI, and responsive layouts for admin and client areas.
 - Isolated mobile account-menu trigger for the Arsam Net client header without changing the primary site menu.
-- Source/public-release separation, release build scripts, verification scripts, development documentation, and GitHub publishing instructions.
+- Source/public-release separation, manual release build scripts, verification scripts, development documentation, and GitHub publishing instructions.
 
 ### Changed
 - Promoted all pre-release functionality to the production baseline version 1.0.0.
@@ -32,10 +32,13 @@ No changes yet.
 - Removed external Google Fonts imports; runtime UI now has no remote font request.
 - Standardized non-Persian language fallback to English.
 - Reduced client input focus contrast for better visual consistency with the active WHMCS theme.
+- Standardized all repository and release documentation to English.
+- Removed the obsolete `CHANELOG.md` duplicate and retained `CHANGELOG.md` as the single canonical changelog.
+- Removed the unused GitHub Actions workflow. Version 1.0.0 uses a manual source/release workflow with no post-push CI/CD or deployment process.
 
 ### Fixed
 - Correct WHMCS Mail wrapper usage with `WHMCS\Mail\Message` and runtime send-signature compatibility.
-- SSO destination handling, email/password fallback routing, duplicate mobile resolution, Pattern variable handling, and IPPanel delivery reporting issues found during 0.1.0 development.
+- SSO destination handling, email/password fallback routing, duplicate mobile resolution, Pattern variable handling, and IPPanel delivery reporting issues found during pre-release development.
 - New-client profile redirect so completing the profile returns the authenticated client to the dashboard without another OTP challenge.
 
 ### Security
