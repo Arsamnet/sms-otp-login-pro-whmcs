@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Wraps WHMCS reversible encryption API for provider credentials.
  */

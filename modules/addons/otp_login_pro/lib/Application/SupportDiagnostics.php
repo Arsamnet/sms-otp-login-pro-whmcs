@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Support\Container;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use OtpLoginPro\WhmcsOtp\Support\Product;
@@ -55,6 +60,7 @@ final class SupportDiagnostics
                 $action = isset($row->action) ? (string) $row->action : '';
                 $response = isset($row->response) ? (string) $row->response : '';
                 $response = trim(strip_tags(html_entity_decode($response, ENT_QUOTES, 'UTF-8')));
+                $response = ModuleLogger::redactText($response);
                 if (strlen($response) > 500) { $response = substr($response, 0, 500) . '…'; }
                 $result[] = array('date'=>$date,'action'=>$action,'response'=>$response);
             }

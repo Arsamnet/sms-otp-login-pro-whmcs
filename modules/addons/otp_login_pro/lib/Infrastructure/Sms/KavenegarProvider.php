@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Sms;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\BalanceProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\DeliveryStatusProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\SmsProviderInterface;
@@ -78,9 +83,9 @@ class KavenegarProvider implements SmsProviderInterface, BalanceProviderInterfac
         }
 
         $status = isset($response['json']['return']['status']) ? (int) $response['json']['return']['status'] : 0;
-        $ok = $response['ok'] && $status === 200;
         $detail = isset($response['json']['return']['message']) ? (string) $response['json']['return']['message'] : ($response['error'] ?: 'Kavenegar response received.');
         $id = isset($response['json']['entries'][0]['messageid']) ? (string) $response['json']['entries'][0]['messageid'] : (isset($response['json']['entries']['messageid']) ? (string) $response['json']['entries']['messageid'] : null);
+        $ok = $response['ok'] && $status === 200 && $id !== null && $id !== '';
         ModuleLogger::providerCall('kavenegar', 'send', array(
             'method' => 'GET',
             'endpoint' => $url,

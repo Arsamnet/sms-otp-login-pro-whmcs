@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\SettingsRepositoryInterface;
 use OtpLoginPro\WhmcsOtp\Domain\ClientIdentity;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
@@ -10,9 +15,9 @@ use WHMCS\Database\Capsule;
 /**
  * Resolves one normalized mobile number to a single WHMCS client.
  *
- * Active clients have deterministic priority over inactive/legacy clients.
- * Candidate rows are always deduplicated by the WHMCS client primary key,
- * so repeated custom-field rows can never be interpreted as multiple accounts.
+ * Resolution is deliberately fail-closed: after deduplication by WHMCS client
+ * primary key, more than one matching account is always ambiguous and a Closed
+ * account is never eligible for OTP authentication.
  */
 class ClientResolver
 {
@@ -31,10 +36,9 @@ class ClientResolver
      * Resolution rules:
      * 1. Normalize the submitted and stored values.
      * 2. Deduplicate every match by client ID.
-     * 3. If exactly one Active client matches, select it.
-     * 4. If no Active client matches, accept exactly one non-Closed client.
-     * 5. Only report ambiguity when multiple unique clients remain at the
-     *    same resolution priority.
+     * 3. If more than one unique client matches, report ambiguity.
+     * 4. If the unique client is Closed, report blocked.
+     * 5. Otherwise resolve that one client without trusting any browser client ID.
      *
      * @param string $submittedMobile Submitted mobile number.
      * @return array{status:string,identity:ClientIdentity|null}
@@ -61,7 +65,6 @@ class ClientResolver
             $rows = Capsule::table('tblcustomfieldsvalues as cfv')
                 ->join('tblclients as c', 'c.id', '=', 'cfv.relid')
                 ->where('cfv.fieldid', $fieldId)
-                ->where('c.status', '!=', 'Closed')
                 ->whereIn('cfv.value', $variants)
                 ->select(
                     'c.id as client_id',
@@ -73,7 +76,6 @@ class ClientResolver
                 ->get();
         } else {
             $rows = Capsule::table('tblclients as c')
-                ->where('c.status', '!=', 'Closed')
                 ->whereIn('c.phonenumber', $variants)
                 ->select(
                     'c.id as client_id',
@@ -126,35 +128,24 @@ class ClientResolver
             return array('status'=>'not_found','identity'=>null);
         }
 
-        $active = array();
-        foreach ($matches as $clientId => $row) {
-            $status = isset($row->client_status) ? trim((string) $row->client_status) : '';
-            if (strcasecmp($status, 'Active') === 0) {
-                $active[$clientId] = $row;
-            }
-        }
-
-        // A single active account always wins over stale/inactive duplicates.
-        if (count($active) === 1) {
-            $this->logResolution($source, $matches, $active, 'found_active');
-            return $this->found(reset($active), $mobile);
-        }
-
-        if (count($active) > 1) {
-            $this->logResolution($source, $matches, $active, 'ambiguous_active');
+        // A mobile mapped to more than one distinct client is never resolved by
+        // status priority. Selecting an account in that situation would make a
+        // shared/reused mobile number an account-takeover primitive.
+        if (count($matches) !== 1) {
+            $this->logResolution($source, $matches, array(), 'ambiguous');
             return array('status'=>'ambiguous','identity'=>null);
         }
 
-        // WHMCS permits non-Closed client records to remain usable depending
-        // on installation policy. With no Active match, one unique candidate
-        // is safe and deterministic; two or more are genuinely ambiguous.
-        if (count($matches) === 1) {
-            $this->logResolution($source, $matches, $active, 'found_non_closed');
-            return $this->found(reset($matches), $mobile);
+        $client = reset($matches);
+        $status = isset($client->client_status) ? trim((string) $client->client_status) : '';
+        if (strcasecmp($status, 'Closed') === 0) {
+            $this->logResolution($source, $matches, array(), 'blocked_closed');
+            return array('status'=>'blocked','identity'=>null);
         }
 
-        $this->logResolution($source, $matches, $active, 'ambiguous_non_closed');
-        return array('status'=>'ambiguous','identity'=>null);
+        $active = strcasecmp($status, 'Active') === 0 ? $matches : array();
+        $this->logResolution($source, $matches, $active, 'found_unique_non_closed');
+        return $this->found($client, $mobile);
     }
 
     /**

@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Small module-scoped CSRF helper independent from WHMCS internal APIs.
  */

@@ -1,9 +1,15 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Support\Container;
 use OtpLoginPro\WhmcsOtp\Support\Csrf;
 use OtpLoginPro\WhmcsOtp\Support\Lang;
+use OtpLoginPro\WhmcsOtp\Support\Input;
 
 /**
  * Handles the authenticated administrator-only provider-credit refresh endpoint.
@@ -26,13 +32,13 @@ final class AdminBalanceController
             return;
         }
 
-        $action = isset($_POST['otp_login_pro_admin_action']) ? (string) $_POST['otp_login_pro_admin_action'] : '';
+        try { $action=Input::postString('otp_login_pro_admin_action',40,''); } catch (\InvalidArgumentException $e) { $action=''; }
         if ($action !== 'refresh_balance') {
             $this->respond(400, array('ok'=>false, 'message'=>Lang::t('error_invalid_request')));
             return;
         }
 
-        $token = isset($_POST['otp_login_pro_admin_csrf']) ? (string) $_POST['otp_login_pro_admin_csrf'] : '';
+        try { $token=Input::postString('otp_login_pro_admin_csrf',128,''); } catch (\InvalidArgumentException $e) { $token=''; }
         if (!Csrf::check($token)) {
             $this->respond(419, array('ok'=>false, 'message'=>Lang::t('csrf_expired')));
             return;
@@ -91,7 +97,8 @@ final class AdminBalanceController
     private function respond($status, array $payload)
     {
         http_response_code((int) $status);
-        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0'); header('Pragma: no-cache'); header('Expires: 0'); header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: no-referrer');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
     /**

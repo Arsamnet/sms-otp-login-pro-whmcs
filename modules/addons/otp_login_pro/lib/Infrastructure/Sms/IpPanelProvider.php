@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Sms;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\BalanceProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\DeliveryStatusProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\SmsProviderInterface;
@@ -70,11 +75,11 @@ class IpPanelProvider implements SmsProviderInterface, BalanceProviderInterface,
         ), json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         $metaOk = isset($response['json']['meta']['status']) && (bool) $response['json']['meta']['status'];
-        $ok = $response['ok'] && $metaOk;
         $providerId = null;
         if (isset($response['json']['data']['message_outbox_ids'][0])) {
             $providerId = (string) $response['json']['data']['message_outbox_ids'][0];
         }
+        $ok = $response['ok'] && $metaOk && $providerId !== null && $providerId !== '';
         $detail = isset($response['json']['meta']['message']) ? (string) $response['json']['meta']['message'] : ($response['error'] ?: 'IPPanel response received.');
 
         ModuleLogger::providerCall('ippanel', 'send', array(

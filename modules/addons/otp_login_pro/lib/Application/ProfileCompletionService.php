@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\ProfileRepository;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 

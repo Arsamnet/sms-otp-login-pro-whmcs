@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Contracts;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Persistence contract for addon settings.
  */

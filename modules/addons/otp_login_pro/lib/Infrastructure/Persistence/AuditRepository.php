@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Persistence;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use WHMCS\Database\Capsule;
 
 /**
@@ -21,7 +26,7 @@ class AuditRepository
      * @param string $message Sanitized detail.
      * @return void
      */
-    public function log($event, $status, $clientId, $identityHash, $ipHash, $message = '')
+    public function log($event, $status, $clientId, $identityHash, $ipHash, $message = '', $sessionHash = '')
     {
         Capsule::table(self::TABLE)->insert(array(
             'event_name' => substr((string) $event, 0, 64),
@@ -29,6 +34,7 @@ class AuditRepository
             'client_id' => $clientId ? (int) $clientId : null,
             'identity_hash' => substr((string) $identityHash, 0, 64),
             'ip_hash' => substr((string) $ipHash, 0, 64),
+            'session_hash' => substr((string) $sessionHash, 0, 64),
             'message' => substr((string) $message, 0, 500),
             'created_at' => date('Y-m-d H:i:s'),
         ));
@@ -130,6 +136,12 @@ class AuditRepository
     public function clear()
     {
         return (int) Capsule::table(self::TABLE)->delete();
+    }
+
+    /** Delete old audit rows to bound security-log growth. @param string $before SQL datetime. @return int */
+    public function cleanup($before)
+    {
+        return (int) Capsule::table(self::TABLE)->where('created_at', '<', (string) $before)->delete();
     }
 
     /**

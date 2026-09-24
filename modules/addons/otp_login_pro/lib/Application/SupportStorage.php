@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 
 /**
@@ -31,11 +36,13 @@ final class SupportStorage
         $stored = array();
         foreach ($attachments as $attachment) {
             $name = isset($attachment['name']) ? basename((string) $attachment['name']) : '';
+            $name = preg_replace('/[\x00-\x1F\x7F]/', '', $name);
+            $name = substr((string)$name, 0, 180);
             $source = isset($attachment['tmp_name']) ? (string) $attachment['tmp_name'] : '';
             $size = isset($attachment['size']) ? (int) $attachment['size'] : 0;
             $extension = isset($attachment['extension']) ? strtolower((string) $attachment['extension']) : '';
             if ($name === '' || $source === '' || !is_file($source)) { throw new \RuntimeException('SUPPORT_ATTACHMENT_STORAGE'); }
-            $storedName = $this->randomToken() . ($extension !== '' ? '.' . $extension : '');
+            $storedName = $this->randomToken() . '.bin';
             $target = $dir . DIRECTORY_SEPARATOR . $storedName;
             if (!@copy($source, $target)) { throw new \RuntimeException('SUPPORT_ATTACHMENT_STORAGE'); }
             @chmod($target, 0640);
@@ -64,8 +71,10 @@ final class SupportStorage
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) { return; }
         $htaccess = $dir . DIRECTORY_SEPARATOR . '.htaccess';
         if (!is_file($htaccess)) { @file_put_contents($htaccess, "Require all denied\nDeny from all\n"); }
-        $index = $dir . DIRECTORY_SEPARATOR . 'index.html';
-        if (!is_file($index)) { @file_put_contents($index, ''); }
+        $webConfig = $dir . DIRECTORY_SEPARATOR . 'web.config';
+        if (!is_file($webConfig)) { @file_put_contents($webConfig, '<configuration><system.webServer><authorization><deny users="*" /></authorization></system.webServer></configuration>'); }
+        $index = $dir . DIRECTORY_SEPARATOR . 'index.php';
+        if (!is_file($index)) { @file_put_contents($index, "<?php http_response_code(403); exit;\n"); }
     }
 
     /** @param string $dir @return void */
@@ -78,8 +87,6 @@ final class SupportStorage
     /** @return string */
     private function randomToken()
     {
-        try { return bin2hex(random_bytes(12)); }
-        catch (\Exception $e) { return sha1(uniqid((string) mt_rand(), true)); }
-        catch (\Throwable $e) { return sha1(uniqid((string) mt_rand(), true)); }
+        return bin2hex(random_bytes(24));
     }
 }

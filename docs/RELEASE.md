@@ -1,9 +1,9 @@
 # Release process
 
 1. Update `Product::VERSION`, `Product::ASSET_VERSION`, language labels, README, CHANGELOG, build scripts, and release tests.
-2. Run `scripts/verify-release.sh`.
+2. Run `scripts/verify-release.sh`, including the v1.2.0 security smoke suite and static forbidden-primitive/DOM-sink scans.
 3. Run `scripts/build-release.sh` and validate the generated ZIP with `unzip -t` and SHA-256.
-4. Install the ZIP in staging and verify OTP/password login, registration/profile completion, providers, delivery status, balance, archive/history clearing, support SMTP/PHP Mail, attachment downloads, diagnostics, updater/rollback UI, localization, and responsive layouts.
+4. Install the ZIP in staging and verify OTP/password login, resend/old-code rejection, expiration, wrong-attempt lockout, concurrent single-use verification, duplicate/Closed mobile fail-closed mapping, cross-session rejection, registration/profile completion, providers, SSRF rejection, delivery status, balance, archive/history clearing, support SMTP/PHP Mail, attachment downloads, diagnostics, updater/rollback UI, localization, and responsive layouts.
 5. Commit the validated source and exact ZIP to `main` and create/update the release branch.
 6. Only after the package checksum is final, update `updates/stable.json` to that exact version/package/checksum and commit it atomically with the release when possible.
 7. Verify the public raw manifest and package paths after push. The updater must report no update when the installed version equals the stable manifest version.

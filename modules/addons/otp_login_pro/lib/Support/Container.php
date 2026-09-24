@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Application\AuthService;
 use OtpLoginPro\WhmcsOtp\Application\BalanceService;
 use OtpLoginPro\WhmcsOtp\Application\ClientResolver;
@@ -17,6 +22,7 @@ use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\AuditRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\ChallengeRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\MessageRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\ProfileRepository;
+use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\RateLimiterRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\SettingsRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\SupportRequestRepository;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Sms\SmsProviderFactory;
@@ -42,6 +48,9 @@ final class Container
 
     /** @return MessageRepository */
     public static function messages() { return new MessageRepository(); }
+
+    /** @return RateLimiterRepository */
+    public static function rateLimits() { return new RateLimiterRepository(); }
 
     /** @return SmsProviderFactory */
     public static function providers()
@@ -99,7 +108,9 @@ final class Container
             new AuthService(),
             new RegistrationService($settings, new ProfileRepository()),
             new ProfileRepository(),
-            new Crypto()
+            new Crypto(),
+            new SecurityHasher($settings),
+            new RateLimiterRepository()
         );
     }
 }

@@ -17,6 +17,8 @@ use OtpLoginPro\WhmcsOtp\Support\Lang;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use OtpLoginPro\WhmcsOtp\Support\Digits;
 use OtpLoginPro\WhmcsOtp\Support\Product;
+use OtpLoginPro\WhmcsOtp\Support\Installer;
+use OtpLoginPro\WhmcsOtp\Support\Input;
 use WHMCS\Database\Capsule;
 
 /**
@@ -28,6 +30,13 @@ use WHMCS\Database\Capsule;
  */
 add_hook('ClientAreaPageLogin', 1, function ($vars) {
     try {
+        if (!headers_sent()) {
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+            header('X-Content-Type-Options: nosniff');
+            header('Referrer-Policy: no-referrer');
+        }
         $settings = Container::settings();
         if ($settings->get('enabled','0') !== '1') {
             return array();
@@ -375,9 +384,9 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
         }
 
         $script = isset($_SERVER['SCRIPT_NAME']) ? basename((string) $_SERVER['SCRIPT_NAME']) : '';
-        $isAddonPage = $script === 'addonmodules.php'
-            && isset($_GET['module'])
-            && (string) $_GET['module'] === Product::MODULE_ID;
+        try { $requestedModule = Input::getString('module', 64, ''); }
+        catch (\InvalidArgumentException $e) { $requestedModule = ''; }
+        $isAddonPage = $script === 'addonmodules.php' && $requestedModule === Product::MODULE_ID;
         $isAdminHome = $script === '' || $script === 'index.php';
 
         if (!$isAddonPage && !$isAdminHome) {
@@ -386,7 +395,7 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
 
         return '<link rel="stylesheet" href="'
             . htmlspecialchars(Product::ADMIN_FONT_STYLESHEET, ENT_QUOTES, 'UTF-8')
-            . '">';
+            . '" referrerpolicy="no-referrer">';
     });
 
     /**
@@ -414,3 +423,23 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
             .'<script>(function(){"use strict";var fa='.$isRtl.';function fd(v){return fa?String(v||"").replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".charAt(parseInt(d,10));}):String(v||"");}if(window.__otp_login_proWidgetRefreshBound){return;}window.__otp_login_proWidgetRefreshBound=true;document.addEventListener("click",function(e){var b=e.target.closest("[data-otp_login_pro-widget-refresh]");if(!b||b.disabled||b.classList.contains("is-loading")){return;}e.preventDefault();var box=b.closest(".otp_login_pro-widget");if(!box){return;}b.disabled=true;b.classList.add("is-loading");var body=new URLSearchParams();body.set("otp_login_pro_admin_action","refresh_balance");body.set("otp_login_pro_admin_csrf",b.getAttribute("data-csrf")||"");body.set("otp_login_pro_ajax","1");fetch(b.getAttribute("data-endpoint"),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8","X-Requested-With":"XMLHttpRequest"},body:body.toString()}).then(function(r){return r.json().then(function(d){if(!r.ok||!d.ok){throw new Error(d&&d.message?d.message:'.($refreshFailed ?: '""').');}return d;});}).then(function(d){var v=box.querySelector("[data-otp_login_pro-widget-balance]");var u=box.querySelector("[data-otp_login_pro-widget-unit]");var t=box.querySelector("[data-otp_login_pro-widget-updated]");var st=box.querySelector("[data-otp_login_pro-widget-state]");if(v){v.textContent=fd(d.value||"—");}if(u){u.textContent=d.unit||"";}if(t){t.textContent=fd(d.updated_label||d.updated_at||"");}if(st){st.textContent=d.message||'.($refreshSuccess ?: '""').';st.style.color="#15803d";}}).catch(function(err){var st=box.querySelector("[data-otp_login_pro-widget-state]");if(st){st.textContent=err&&err.message?err.message:'.($refreshFailed ?: '""').';st.style.color="#b42318";}}).finally(function(){b.disabled=false;b.classList.remove("is-loading");});});})();</script>';
     });
 }
+
+
+/** Daily cleanup of expired authentication state and bounded security logs. */
+add_hook('DailyCronJob', 1, function () {
+    try {
+        Installer::ensureSchema();
+        $challenges = new \OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\ChallengeRepository();
+        $audit = new \OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\AuditRepository();
+        $limits = new \OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\RateLimiterRepository();
+        $challenges->expireElapsed();
+        $challenges->cleanup(date('Y-m-d H:i:s', time() - 7 * 86400));
+        $audit->cleanup(date('Y-m-d H:i:s', time() - 90 * 86400));
+        $limits->cleanup(date('Y-m-d H:i:s', time() - 86400));
+        ModuleLogger::event('security.cleanup', array(), array('result'=>'success'));
+    } catch (\Exception $e) {
+        ModuleLogger::event('security.cleanup', array(), array('result'=>'failure','message'=>$e->getMessage()));
+    } catch (\Throwable $e) {
+        ModuleLogger::event('security.cleanup', array(), array('result'=>'failure','message'=>$e->getMessage()));
+    }
+});

@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Domain\SmsMessage;
 
 /**
@@ -212,14 +217,30 @@ final class ModuleLogger
         $safe = preg_replace_callback('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', function ($matches) {
             return self::maskEmail($matches[0]);
         }, $safe);
-        return (string) $safe;
+        // Prevent CR/LF/control-character log injection and bound log growth.
+        $safe = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', (string) $safe);
+        return substr((string) $safe, 0, 8000);
+    }
+
+    /** Public defense-in-depth redaction for support/debug display. @param mixed $value @return mixed */
+    public static function redact($value)
+    {
+        return self::sanitize($value, array());
+    }
+
+    /** Public free-text redaction. @param string $value @return string */
+    public static function redactText($value)
+    {
+        return self::sanitizeString((string)$value, array());
     }
 
     /** @param string $key Key name. @return bool */
     private static function isSecretKey($key)
     {
         return in_array($key, array(
-            'api_key', 'apikey', 'access_token', 'token', 'authorization', 'password', 'secret', 'otp', 'otp_code'
+            'api_key', 'apikey', 'access_token', 'token', 'authorization', 'password', 'secret', 'otp', 'otp_code',
+            'csrf', 'csrf_token', 'session', 'session_id', 'cookie', 'set_cookie', 'challenge', 'challenge_token',
+            'client_secret', 'refresh_token', 'sso_token', 'bearer', 'private_key'
         ), true);
     }
 

@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Domain;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Resolved WHMCS client identity used by the OTP application service.
  */

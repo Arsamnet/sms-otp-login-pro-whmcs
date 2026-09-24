@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Sms;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\BalanceProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\DeliveryStatusProviderInterface;
 use OtpLoginPro\WhmcsOtp\Contracts\SmsProviderInterface;
@@ -63,10 +68,17 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
         if ($response['ok'] && $messageIdPath !== '' && is_array($response['json'])) {
             $candidate = $this->readPath($response['json'], $messageIdPath);
             if ($candidate !== null && !is_array($candidate) && !is_object($candidate)) {
-                $messageId = (string) $candidate;
+                $messageId = trim((string) $candidate);
             }
         }
-        $detail = $response['ok'] ? 'Generic provider accepted the request.' : ($response['error'] ?: 'Generic provider HTTP error.');
+        $accepted = !empty($response['ok']);
+        if ($messageIdPath !== '' && ($messageId === null || $messageId === '')) {
+            // When the administrator configured a response contract, a malformed
+            // or missing message ID must fail closed instead of treating HTTP 2xx
+            // alone as proof that an SMS was accepted.
+            $accepted = false;
+        }
+        $detail = $accepted ? 'Generic provider accepted the request.' : ($response['error'] ?: 'Generic provider response did not satisfy the configured success contract.');
         ModuleLogger::providerCall('generic', 'send', array(
             'method' => $method,
             'endpoint' => $requestEndpoint,
@@ -74,11 +86,11 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
             'body' => $body,
             'mode' => $message->mode,
         ), $response, array(
-            'provider_ok' => $response['ok'],
+            'provider_ok' => $accepted,
             'provider_message_id' => $messageId,
             'provider_message' => $detail,
         ), ModuleLogger::smsSecrets(isset($this->config['api_key']) ? $this->config['api_key'] : '', $message));
-        return new SmsResult($response['ok'], $detail, $messageId, array('http_status'=>$response['status']));
+        return new SmsResult($accepted, $detail, $messageId, array('http_status'=>$response['status']));
     }
 
 

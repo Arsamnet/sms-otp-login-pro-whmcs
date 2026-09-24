@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Safe placeholder renderer for SMS text and pattern variables.
  */

@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use OtpLoginPro\WhmcsOtp\Support\Product;
 use WHMCS\Database\Capsule;
@@ -55,9 +60,7 @@ class SupportMailer
     /** @return string */
     public function generateReference()
     {
-        try { $suffix = strtoupper(bin2hex(random_bytes(3))); }
-        catch (\Exception $e) { $suffix = strtoupper(substr(md5(uniqid((string)mt_rand(),true)),0,6)); }
-        catch (\Throwable $e) { $suffix = strtoupper(substr(md5(uniqid((string)mt_rand(),true)),0,6)); }
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
         return 'OTP-'.date('ymd').'-'.$suffix;
     }
 
@@ -77,6 +80,8 @@ class SupportMailer
             if ($error!==UPLOAD_ERR_OK) { throw new \RuntimeException('SUPPORT_ATTACHMENT_UPLOAD_ERROR'); }
             if (count($files)>=self::MAX_ATTACHMENTS) { throw new \RuntimeException('SUPPORT_ATTACHMENT_COUNT'); }
             $safeName=basename(str_replace('\\','/',$originalName));
+            $safeName=preg_replace('/[\x00-\x1F\x7F]/','',(string)$safeName);
+            $safeName=substr((string)$safeName,0,180);
             $lowerName=strtolower($safeName);
             $extension=strtolower((string)pathinfo($safeName,PATHINFO_EXTENSION));
             $tmp=isset($tmpNames[$index])?(string)$tmpNames[$index]:'';

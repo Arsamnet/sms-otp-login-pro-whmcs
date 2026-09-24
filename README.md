@@ -1,14 +1,14 @@
 # SMS OTP Login Pro for WHMCS
 
-**Version:** 1.1.1  
+**Version:** 1.2.0  
 **Author:** Arsam Net  
 **Module ID:** `otp_login_pro`
 
 SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## Version 1.1.1 highlights
+## Version 1.2.0 highlights
 
-- Unified mobile OTP and native WHMCS email/password authentication.
+- Unified mobile OTP and native WHMCS email/password authentication.\n- Security-hardened OTP lifecycle with keyed OTP storage, same-session binding, atomic single-use verification, old-code invalidation on resend, fail-closed account mapping, and multi-dimensional server-side abuse limits.
 - IPPanel Edge, Kavenegar, and Generic HTTPS SMS providers.
 - Six-digit OTP AutoFill, paste normalization, retry/backoff, request locking, rate limits, and secure verified-mobile registration.
 - Searchable/paginated SMS archive and activity history, each with its own explicit clear action.
@@ -31,7 +31,7 @@ The updater accepts packages only from the repository's `main/dist/` path. Befor
 
 Before every automatic update or rollback, the currently installed addon files are snapshotted under the protected shared data directory. The five newest snapshots are retained. Database migrations remain additive; rollback restores addon files and never performs destructive schema downgrades.
 
-Version 1.1.1 introduces the updater itself. Installations upgrading from 1.0.x therefore install 1.1.1 normally once; automatic pre-update rollback snapshots are available for updates performed after 1.1.1 is installed.
+Version 1.1.0 introduced the updater. Version 1.2.0 keeps the same administrator-controlled update/rollback workflow and adds authentication-focused security hardening.
 
 ## Support and diagnostics
 
@@ -64,6 +64,7 @@ Then enable the addon from **System Settings → Addon Modules** and assign admi
 
 The source repository includes tests, development documentation, release scripts, and the stable updater manifest. The deployment artifact is:
 
-`dist/sms-otp-login-pro-for-whmcs-v1.1.1.zip`
+`dist/sms-otp-login-pro-for-whmcs-v1.2.0.zip`
 
 It contains a single top-level `otp_login_pro/` directory and excludes development-only tests, Composer metadata, and source documentation.
+\n## Security audit\n\nVersion 1.2.0 was reviewed against the addon-specific threat model and OWASP/WHMCS security guidance. The source repository contains `docs/SECURITY_AUDIT_1.2.0.md` and automated dependency-free security smoke checks. Security controls are server-side; browser timers and disabled buttons are treated as UX only.\n

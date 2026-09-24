@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Persistence;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use WHMCS\Database\Capsule;
 
 /**

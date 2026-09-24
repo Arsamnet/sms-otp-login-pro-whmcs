@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Infrastructure\Sms;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\SettingsRepositoryInterface;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Http\HttpClient;
 

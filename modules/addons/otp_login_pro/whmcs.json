@@ -7,13 +7,13 @@
   "description": {
     "name": "SMS OTP Login Pro for WHMCS",
     "tagline": "Production-ready mobile SMS OTP and unified email/password authentication for WHMCS clients.",
-    "long": "SMS OTP Login Pro for WHMCS 1.1.1 provides secure mobile OTP authentication, public-repository updates with rollback, multiple SMS providers, delivery tracking, activity controls, support diagnostics, protected attachment archiving, and responsive Persian/English administration.",
+    "long": "SMS OTP Login Pro for WHMCS 1.2.0 provides secure mobile OTP authentication, public-repository updates with rollback, multiple SMS providers, delivery tracking, activity controls, support diagnostics, protected attachment archiving, and responsive Persian/English administration.",
     "features": [
       "Mobile-number based OTP login and verified auto-registration",
       "Native WHMCS email/password login preserved in a unified responsive UI",
       "IPPanel, Kavenegar, and Generic HTTPS providers",
       "Pattern/Lookup and ordinary SMS modes with delivery status",
-      "Rate limiting, idempotent requests, audit history, and WHMCS Module Log diagnostics",
+      "Atomic multi-dimensional rate limiting, single-use OTP state transitions, audit history, and sanitized WHMCS Module Log diagnostics",
       "SMS archive, cached provider balance, support requests with attachments, Persian/English UI",
       "Secure public stable-channel updates with SHA-256 validation and local rollback snapshots",
       "Separate SMS archive and activity-history clearing controls",

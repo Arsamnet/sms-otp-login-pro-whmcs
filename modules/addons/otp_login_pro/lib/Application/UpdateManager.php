@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Support\Installer;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use OtpLoginPro\WhmcsOtp\Support\Product;
@@ -570,8 +575,6 @@ final class UpdateManager
     /** @return string */
     private function randomSuffix()
     {
-        try { return bin2hex(random_bytes(4)); }
-        catch (\Exception $e) { return substr(md5(uniqid((string) mt_rand(), true)), 0, 8); }
-        catch (\Throwable $e) { return substr(md5(uniqid((string) mt_rand(), true)), 0, 8); }
+        return bin2hex(random_bytes(8));
     }
 }

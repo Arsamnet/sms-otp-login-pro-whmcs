@@ -1,10 +1,16 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Contracts\SettingsRepositoryInterface;
 use OtpLoginPro\WhmcsOtp\Infrastructure\Persistence\ProfileRepository;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use OtpLoginPro\WhmcsOtp\Support\Phone;
+use OtpLoginPro\WhmcsOtp\Support\SecurityHasher;
 
 /**
  * Creates a minimal WHMCS client only after the mobile OTP has been verified.
@@ -45,7 +51,7 @@ class RegistrationService
             throw new \RuntimeException('Verified mobile is invalid.');
         }
 
-        $mobileHash = hash('sha256', $mobile);
+        $mobileHash = (new SecurityHasher($this->settings))->hash('profile-mobile', $mobile);
         $placeholderEmail = 'otp-' . substr($mobileHash, 0, 24) . '-' . bin2hex(random_bytes(3)) . '@otp.invalid';
         $password = bin2hex(random_bytes(20)) . 'Aa1!';
 
@@ -84,7 +90,7 @@ class RegistrationService
                 'result'=>'exception',
                 'message'=>$e->getMessage(),
             ));
-            throw new \RuntimeException('WHMCS client registration failed: ' . $e->getMessage(), 0, $e);
+            throw new \RuntimeException('WHMCS client registration failed.', 0, $e);
         } catch (\Throwable $e) {
             ModuleLogger::event('auth.registration.exception', array(
                 'mobile'=>Phone::mask($mobile),
@@ -92,7 +98,7 @@ class RegistrationService
                 'result'=>'throwable',
                 'message'=>$e->getMessage(),
             ));
-            throw new \RuntimeException('WHMCS client registration failed: ' . $e->getMessage(), 0, $e);
+            throw new \RuntimeException('WHMCS client registration failed.', 0, $e);
         }
 
         ModuleLogger::event('auth.registration.response', array(
@@ -100,8 +106,7 @@ class RegistrationService
         ), is_array($result) ? $result : array('result'=>'invalid_response'));
 
         if (!is_array($result) || (string) (isset($result['result']) ? $result['result'] : '') !== 'success' || empty($result['clientid'])) {
-            $message = is_array($result) && !empty($result['message']) ? (string) $result['message'] : 'Unknown AddClient error.';
-            throw new \RuntimeException('WHMCS client registration failed: ' . $message);
+            throw new \RuntimeException('WHMCS client registration failed.');
         }
 
         $clientId = (int) $result['clientid'];

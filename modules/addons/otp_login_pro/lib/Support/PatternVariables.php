@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Support;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 /**
  * Normalizes and validates pattern parameter maps used by SMS gateways.
  */
@@ -64,8 +69,11 @@ final class PatternVariables
         $map = array();
         $count = max(count($keys), count($values));
         for ($i = 0; $i < $count; $i++) {
+            if ((isset($keys[$i]) && !is_scalar($keys[$i])) || (isset($values[$i]) && !is_scalar($values[$i]))) { return null; }
             $key = isset($keys[$i]) ? trim((string) $keys[$i]) : '';
             $value = isset($values[$i]) ? trim((string) $values[$i]) : '';
+            if ($key !== '' && !preg_match('/^[A-Za-z0-9_]{1,40}$/D', $key)) { return null; }
+            if (strlen($value) > 500 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value)) { return null; }
             if ($key === '' && $value === '') {
                 continue;
             }
@@ -90,6 +98,7 @@ final class PatternVariables
         }
         $seen = array();
         foreach ($keys as $key) {
+            if (!is_scalar($key)) { return true; }
             $key = trim((string) $key);
             if ($key === '') {
                 continue;
@@ -143,10 +152,12 @@ final class PatternVariables
         $map = array();
         foreach ($data as $key=>$value) {
             $key = trim((string) $key);
-            if ($key === '' || is_array($value) || is_object($value)) {
+            if ($key === '' || !preg_match('/^[A-Za-z0-9_]{1,40}$/D', $key) || is_array($value) || is_object($value)) {
                 return null;
             }
-            $map[$key] = $value === null ? '' : (string) $value;
+            $normalized = $value === null ? '' : (string) $value;
+            if (strlen($normalized) > 500 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $normalized)) { return null; }
+            $map[$key] = $normalized;
         }
         return $map;
     }

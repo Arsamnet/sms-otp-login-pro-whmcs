@@ -1,6 +1,11 @@
 <?php
 namespace OtpLoginPro\WhmcsOtp\Application;
 
+if (!defined('WHMCS')) {
+    http_response_code(403);
+    exit;
+}
+
 use OtpLoginPro\WhmcsOtp\Domain\SmsMessage;
 use OtpLoginPro\WhmcsOtp\Support\Container;
 use OtpLoginPro\WhmcsOtp\Support\Csrf;
@@ -11,6 +16,9 @@ use OtpLoginPro\WhmcsOtp\Support\PatternVariables;
 use OtpLoginPro\WhmcsOtp\Support\Phone;
 use OtpLoginPro\WhmcsOtp\Support\Template;
 use OtpLoginPro\WhmcsOtp\Support\Product;
+use OtpLoginPro\WhmcsOtp\Support\Input;
+use OtpLoginPro\WhmcsOtp\Support\UrlSecurity;
+use OtpLoginPro\WhmcsOtp\Support\Digits;
 use WHMCS\Database\Capsule;
 
 /**
@@ -31,6 +39,13 @@ class AdminController
      */
     public function output(array $vars)
     {
+        if (!headers_sent()) {
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+            header('X-Content-Type-Options: nosniff');
+            header('Referrer-Policy: no-referrer');
+        }
         Installer::ensureSchema();
         $this->lang = Lang::all();
         $this->moduleLink = isset($vars['modulelink']) ? (string) $vars['modulelink'] : 'addonmodules.php?module=otp_login_pro';
@@ -40,14 +55,15 @@ class AdminController
         $notice = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['otp_login_pro_admin_action'])) {
-            $requestedAction = (string) $_POST['otp_login_pro_admin_action'];
+            try { $requestedAction = Input::postString('otp_login_pro_admin_action', 40, ''); } catch (\InvalidArgumentException $e) { $requestedAction = ''; }
             ModuleLogger::event('admin.action.request', array('action'=>$requestedAction,'admin_id'=>isset($_SESSION['adminid'])?(int)$_SESSION['adminid']:0), array('result'=>'received'));
-            if (!Csrf::check(isset($_POST['otp_login_pro_admin_csrf']) ? $_POST['otp_login_pro_admin_csrf'] : '')) {
+            try { $adminCsrf = Input::postString('otp_login_pro_admin_csrf', 128, ''); } catch (\InvalidArgumentException $e) { $adminCsrf = ''; }
+            if (!Csrf::check($adminCsrf)) {
                 ModuleLogger::event('admin.csrf.rejected', array('action'=>$requestedAction), array('result'=>'failure'));
                 $notice = $this->notice('danger', $this->t('csrf_expired'));
             } else {
                 try {
-                    $action = (string) $_POST['otp_login_pro_admin_action'];
+                    $action = $requestedAction;
                     if ($action === 'save') {
                         $this->saveSettings($settings);
                         ModuleLogger::event('admin.settings.saved', array('admin_id'=>isset($_SESSION['adminid'])?(int)$_SESSION['adminid']:0), array('result'=>'success'));
@@ -68,7 +84,7 @@ class AdminController
                         $result = Container::updater()->installLatest();
                         $notice = $this->notice('success', Lang::t('update_install_success', array('version'=>$result['version'])));
                     } elseif ($action === 'update_rollback') {
-                        $backupId = isset($_POST['backup_id']) ? (string) $_POST['backup_id'] : '';
+                        $backupId = Input::postString('backup_id', 120, '');
                         $result = Container::updater()->rollback($backupId);
                         $notice = $this->notice('success', Lang::t('update_rollback_success', array('version'=>$result['version'])));
                     }
@@ -82,7 +98,7 @@ class AdminController
             }
         }
 
-        $tab = isset($_GET['tab']) ? (string) $_GET['tab'] : 'dashboard';
+        try { $tab = Input::getString('tab', 24, 'dashboard'); } catch (\InvalidArgumentException $e) { $tab='dashboard'; }
         if (!in_array($tab, array('dashboard','settings','archive','security','updates','help'), true)) {
             $tab = 'dashboard';
         }
@@ -345,12 +361,12 @@ class AdminController
         echo '</div></section>';
 
         echo '<section class="otp_login_pro-card otp_login_pro-settings-card" id="na-security"><div class="otp_login_pro-card__head"><div><span class="otp_login_pro-section-index">5</span><h4>'.$this->e($this->t('section_security')).'</h4><p>'.$this->e($this->t('section_security_help')).'</p></div></div><div class="otp_login_pro-numbergrid">';
-        echo $this->numberField('otp_length','otp_length',$this->v($settings,'otp_length','6'),4,8);
-        echo $this->numberField('otp_ttl_seconds','otp_ttl',$this->v($settings,'otp_ttl_seconds','180'),60,600);
-        echo $this->numberField('resend_cooldown_seconds','resend_cooldown',$this->v($settings,'resend_cooldown_seconds','60'),15,600);
-        echo $this->numberField('max_verify_attempts','max_verify_attempts',$this->v($settings,'max_verify_attempts','5'),2,10);
-        echo $this->numberField('hourly_identity_limit','hourly_identity_limit',$this->v($settings,'hourly_identity_limit','5'),1,30);
-        echo $this->numberField('hourly_ip_limit','hourly_ip_limit',$this->v($settings,'hourly_ip_limit','20'),1,100);
+        echo $this->numberField('otp_length','otp_length',$this->v($settings,'otp_length','6'),6,8);
+        echo $this->numberField('otp_ttl_seconds','otp_ttl',$this->v($settings,'otp_ttl_seconds','180'),60,300);
+        echo $this->numberField('resend_cooldown_seconds','resend_cooldown',$this->v($settings,'resend_cooldown_seconds','60'),30,600);
+        echo $this->numberField('max_verify_attempts','max_verify_attempts',$this->v($settings,'max_verify_attempts','5'),2,5);
+        echo $this->numberField('hourly_identity_limit','hourly_identity_limit',$this->v($settings,'hourly_identity_limit','5'),1,10);
+        echo $this->numberField('hourly_ip_limit','hourly_ip_limit',$this->v($settings,'hourly_ip_limit','20'),5,60);
         echo '</div></section>';
 
         echo '<section class="otp_login_pro-card otp_login_pro-settings-card otp_login_pro-conditional" data-show-provider="generic"><details class="otp_login_pro-advanced"><summary>'.$this->e($this->t('section_generic')).'</summary><p>'.$this->e($this->t('section_generic_help')).'</p><div class="otp_login_pro-fieldgrid">';
@@ -377,10 +393,11 @@ class AdminController
      */
     private function renderArchive()
     {
-        $status = isset($_GET['status']) ? trim((string) $_GET['status']) : '';
-        $search = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+        try { $status=trim(Input::getString('status',32,'')); } catch (\InvalidArgumentException $e) { $status=''; }
+        try { $search=trim(Input::getString('q',100,'')); } catch (\InvalidArgumentException $e) { $search=''; }
         if (!in_array($status, array('','success','failure'), true)) { $status = ''; }
-        $page = max(1, isset($_GET['page_no']) ? (int) $_GET['page_no'] : 1);
+        try { $pageRaw=Input::getString('page_no',10,'1'); } catch (\InvalidArgumentException $e) { $pageRaw='1'; }
+        $page=max(1,preg_match('/^[0-9]+$/D',$pageRaw)?(int)$pageRaw:1);
         $limit = 25;
         $repo = Container::messages();
         $total = $repo->count($status, $search);
@@ -426,11 +443,12 @@ class AdminController
      */
     private function renderSecurity()
     {
-        $status = isset($_GET['status']) ? trim((string) $_GET['status']) : '';
-        $event = isset($_GET['event']) ? trim((string) $_GET['event']) : '';
-        $search = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+        try { $status=trim(Input::getString('status',32,'')); } catch (\InvalidArgumentException $e) { $status=''; }
+        try { $event=trim(Input::getString('event',64,'')); } catch (\InvalidArgumentException $e) { $event=''; }
+        try { $search=trim(Input::getString('q',100,'')); } catch (\InvalidArgumentException $e) { $search=''; }
         if (!in_array($status, array('','success','failure','info'), true)) { $status = ''; }
-        $page = max(1, isset($_GET['page_no']) ? (int) $_GET['page_no'] : 1);
+        try { $pageRaw=Input::getString('page_no',10,'1'); } catch (\InvalidArgumentException $e) { $pageRaw='1'; }
+        $page=max(1,preg_match('/^[0-9]+$/D',$pageRaw)?(int)$pageRaw:1);
         $limit = 25;
         $repo = Container::audit();
         $events = $repo->eventNames();
@@ -572,8 +590,13 @@ class AdminController
                 if ($attachmentMeta) {
                     foreach ($attachmentMeta as $index=>$meta) {
                         $name=isset($meta['name'])?(string)$meta['name']:(isset($attachmentNames[$index])?(string)$attachmentNames[$index]:$this->t('support_attachment'));
-                        $url=$this->systemUrl.'/modules/addons/otp_login_pro/admin-ajax.php?support_download='.(int)$supportRow->id.'&file='.(int)$index.'&token='.rawurlencode(Csrf::token());
-                        echo '<a class="otp_login_pro-attachment-button" href="'.$this->e($url).'">'.$this->faIcon('download','otp_login_pro-ui-icon').'<span>'.$this->e($name).'</span></a>';
+                        $url=$this->systemUrl.'/modules/addons/otp_login_pro/admin-ajax.php';
+                        echo '<form method="post" action="'.$this->e($url).'" class="otp_login_pro-attachment-download">'
+                            .'<input type="hidden" name="otp_login_pro_admin_action" value="support_download">'
+                            .'<input type="hidden" name="otp_login_pro_admin_csrf" value="'.$this->e(Csrf::token()).'">'
+                            .'<input type="hidden" name="support_download" value="'.(int)$supportRow->id.'">'
+                            .'<input type="hidden" name="file" value="'.(int)$index.'">'
+                            .'<button type="submit" class="otp_login_pro-attachment-button">'.$this->faIcon('download','otp_login_pro-ui-icon').'<span>'.$this->e($name).'</span></button></form>';
                     }
                 } elseif ($attachmentNames) { foreach($attachmentNames as $name){echo '<span class="otp_login_pro-attachment-name">'.$this->e($name).'</span>';} }
                 else { echo '—'; }
@@ -628,7 +651,6 @@ class AdminController
     private function saveSettings($repo)
     {
         $previousProvider = (string) $repo->get('provider','');
-        $apiKeyChanged = isset($_POST['api_key']) && trim((string) $_POST['api_key']) !== '';
         $previousBalanceConfig = array(
             'generic_headers_json'=>(string) $repo->get('generic_headers_json',''),
             'generic_balance_url'=>(string) $repo->get('generic_balance_url',''),
@@ -643,16 +665,23 @@ class AdminController
             'generic_headers_json','generic_body_template','generic_message_id_path','generic_status_url','generic_status_path','generic_status_map_json','generic_balance_url','generic_balance_path','generic_balance_unit'
         );
         $values=array();
-        foreach($keys as $key){$values[$key]=isset($_POST[$key])?trim((string)$_POST[$key]):'';}
-        foreach(array('enabled','theme_auto_adapt') as $checkbox){$values[$checkbox]=isset($_POST[$checkbox])?'1':'0';}
+        foreach($keys as $key){$values[$key]=trim(Input::postString($key, $key==='text_message'||strpos($key,'generic_')===0?8192:512, ''));}
+        foreach(array('enabled','theme_auto_adapt') as $checkbox){
+            if (!isset($_POST[$checkbox])) { $values[$checkbox]='0'; continue; }
+            try { $checkboxValue=Input::postString($checkbox,8,''); }
+            catch (\InvalidArgumentException $e) { throw new \InvalidArgumentException($this->t('error_invalid_request')); }
+            $values[$checkbox]=$checkboxValue==='1'?'1':'0';
+        }
 
         if (!in_array($values['default_login_method'],array('otp','password'),true)) { throw new \InvalidArgumentException($this->t('validation_default_login_method')); }
         if (!in_array($values['mobile_source'],array('client_phone','custom_field'),true)) { throw new \InvalidArgumentException($this->t('validation_mobile_source_required')); }
         if ($values['mobile_source']==='custom_field' && !$this->validClientFieldId($values['mobile_field_id'])) { throw new \InvalidArgumentException($this->t('validation_mobile_field_required')); }
         if (!in_array($values['provider'],array('ippanel','kavenegar','generic'),true)) { throw new \InvalidArgumentException($this->t('validation_provider_required')); }
+        $submittedApiKey = trim(Input::postString('api_key', 4096, ''));
+        $apiKeyChanged = $submittedApiKey !== '';
         $existingScopedKey = (string) $repo->get('api_key_' . $values['provider'], '');
         $legacyMatchingKey = (string) $repo->get('api_key_provider','') === $values['provider'] ? (string) $repo->get('api_key','') : '';
-        if (empty($_POST['api_key']) && $existingScopedKey === '' && $legacyMatchingKey === '') { throw new \InvalidArgumentException($this->t('validation_api_key_required')); }
+        if ($submittedApiKey === '' && $existingScopedKey === '' && $legacyMatchingKey === '') { throw new \InvalidArgumentException($this->t('validation_api_key_required')); }
         if (!in_array($values['sms_mode'],array('pattern','text'),true)) { throw new \InvalidArgumentException($this->t('validation_sms_mode_required')); }
         if ($values['provider']==='ippanel' && $values['sender']==='') { throw new \InvalidArgumentException($this->t('validation_sender_required')); }
 
@@ -664,7 +693,7 @@ class AdminController
                 $pattern = array('token'=>'{otp}');
                 foreach (array('token2','token3','token10','token20') as $tokenKey) {
                     $postKey = 'kavenegar_' . $tokenKey;
-                    $tokenValue = isset($_POST[$postKey]) ? trim((string) $_POST[$postKey]) : '';
+                    $tokenValue = trim(Input::postString($postKey, 500, ''));
                     if ($tokenValue !== '' && !$this->validKavenegarTemplateToken($tokenKey, $tokenValue)) {
                         throw new \InvalidArgumentException(Lang::t('validation_kavenegar_token', array('token'=>'%' . $tokenKey)));
                     }
@@ -702,20 +731,20 @@ class AdminController
         }
 
         $ranges=array(
-            'otp_length'=>array(4,8,'otp_length'),
-            'otp_ttl_seconds'=>array(60,600,'otp_ttl'),
-            'resend_cooldown_seconds'=>array(15,600,'resend_cooldown'),
-            'max_verify_attempts'=>array(2,10,'max_verify_attempts'),
-            'hourly_identity_limit'=>array(1,30,'hourly_identity_limit'),
-            'hourly_ip_limit'=>array(1,100,'hourly_ip_limit'),
+            'otp_length'=>array(6,8,'otp_length'),
+            'otp_ttl_seconds'=>array(60,300,'otp_ttl'),
+            'resend_cooldown_seconds'=>array(30,600,'resend_cooldown'),
+            'max_verify_attempts'=>array(2,5,'max_verify_attempts'),
+            'hourly_identity_limit'=>array(1,10,'hourly_identity_limit'),
+            'hourly_ip_limit'=>array(5,60,'hourly_ip_limit'),
         );
         foreach($ranges as $key=>$rule){$n=(int)$values[$key]; if($n<$rule[0]||$n>$rule[1]){throw new \InvalidArgumentException(Lang::t('validation_number_range',array('field'=>$this->t($rule[2]))));} $values[$key]=(string)$n;}
 
         $repo->setMany($values);
-        if (!empty($_POST['api_key'])) {
-            $repo->set('api_key_' . $values['provider'],(string)$_POST['api_key'],true);
-            // Keep legacy/current aliases for compatibility with existing 0.1.0 code paths.
-            $repo->set('api_key',(string)$_POST['api_key'],true);
+        if ($submittedApiKey !== '') {
+            $repo->set('api_key_' . $values['provider'],$submittedApiKey,true);
+            // Keep legacy/current aliases for compatibility with existing installations.
+            $repo->set('api_key',$submittedApiKey,true);
             $repo->set('api_key_provider',$values['provider'],false);
         } elseif ($existingScopedKey === '' && $legacyMatchingKey !== '') {
             // Lazy migration of an existing 0.1.0 provider credential.
@@ -741,9 +770,9 @@ class AdminController
      */
     private function sendTest($settings)
     {
-        $mobile=Phone::normalizeIranMobile(isset($_POST['test_mobile'])?$_POST['test_mobile']:'');
+        try { $mobile=Phone::normalizeIranMobile(Input::postString('test_mobile',64,'')); } catch (\InvalidArgumentException $e) { $mobile=''; }
         if($mobile===''){return $this->notice('danger',$this->t('test_mobile_invalid'));}
-        $otp=preg_replace('/\D+/','',isset($_POST['test_otp'])?$_POST['test_otp']:'123456');
+        try { $otp=Digits::normalizeOtp(Input::postString('test_otp',32,'123456'),6,8); } catch (\InvalidArgumentException $e) { $otp=''; }
         if($otp===''){$otp='123456';}
         $context=array('otp'=>$otp,'mobile'=>Phone::mask($mobile),'client_id'=>'1','firstname'=>$this->t('test_context_firstname'),'lastname'=>$this->t('test_context_lastname'));
         $map=PatternVariables::decode($settings->get('pattern_variables_json','{"code":"{otp}"}')); if(!$map){$map=array('code'=>'{otp}');}
@@ -779,9 +808,11 @@ class AdminController
      */
     private function sendSupportRequest()
     {
-        $subject=isset($_POST['support_subject'])?trim((string)$_POST['support_subject']):'';
-        $message=isset($_POST['support_message'])?trim((string)$_POST['support_message']):'';
-        $transport=isset($_POST['support_mail_transport'])?(string)$_POST['support_mail_transport']:'smtp';
+        try {
+            $subject=trim(Input::postString('support_subject',191,''));
+            $message=trim(Input::postString('support_message',20000,''));
+            $transport=Input::postString('support_mail_transport',16,'smtp');
+        } catch (\InvalidArgumentException $e) { return $this->notice('danger',$this->t('error_invalid_request')); }
         if (!in_array($transport,array('smtp','phpmail'),true)) { $transport='smtp'; }
         if ($subject==='') { return $this->notice('danger',$this->t('support_validation_subject')); }
         $messageLength=function_exists('mb_strlen')?mb_strlen($message,'UTF-8'):strlen($message);
@@ -866,7 +897,7 @@ class AdminController
             'UPDATE_PACKAGE_INVALID'=>'update_error_package','UPDATE_PACKAGE_UNSAFE'=>'update_error_package_unsafe','UPDATE_VERSION_MISMATCH'=>'update_error_version','UPDATE_STAGE_MISSING'=>'update_error_install',
             'UPDATE_SWAP_FAILED'=>'update_error_install','UPDATE_COPY_FAILED'=>'update_error_install','ROLLBACK_INVALID_BACKUP'=>'rollback_error_invalid','ROLLBACK_BACKUP_NOT_FOUND'=>'rollback_error_missing',
         );
-        return isset($map[$message])?$this->t($map[$message]):(string)$message;
+        return isset($map[$message])?$this->t($map[$message]):$this->t('error_server_connection');
     }
 
     /**
@@ -964,7 +995,9 @@ class AdminController
     /** @return bool */
     private function validHttpsUrl($url)
     {
-        return filter_var($url,FILTER_VALIDATE_URL)!==false && stripos($url,'https://')===0;
+        try { UrlSecurity::validatePublicHttps((string)$url); return true; }
+        catch (\Exception $e) { return false; }
+        catch (\Throwable $e) { return false; }
     }
 
     /** @return bool */
