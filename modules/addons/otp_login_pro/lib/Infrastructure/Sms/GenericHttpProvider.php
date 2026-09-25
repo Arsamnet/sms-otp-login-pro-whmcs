@@ -43,19 +43,26 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
             ModuleLogger::event('generic.send.validation', array('provider'=>'generic'), array('error'=>'url_empty'));
             return new SmsResult(false, 'Generic provider URL is empty.');
         }
+        if ($this->urlContainsCredential($url)) {
+            ModuleLogger::event('generic.send.validation', array('provider'=>'generic'), array('error'=>'url_secret_forbidden'));
+            return new SmsResult(false, 'Generic provider credentials are forbidden in URLs.');
+        }
+        if (!in_array($method, array('POST_JSON','POST_FORM'), true)) {
+            ModuleLogger::event('generic.send.validation', array('provider'=>'generic'), array('error'=>'post_required'));
+            return new SmsResult(false, 'Generic OTP delivery requires an HTTPS POST request.');
+        }
+
+        $messageIdPath = isset($this->config['generic_message_id_path']) ? trim($this->config['generic_message_id_path']) : '';
+        if ($messageIdPath === '') {
+            ModuleLogger::event('generic.send.validation', array('provider'=>'generic'), array('error'=>'success_contract_required'));
+            return new SmsResult(false, 'Generic provider message ID response path is required.');
+        }
 
         $vars = $this->variables($message);
         $headers = $this->renderHeaders($vars);
         $bodyTemplate = isset($this->config['generic_body_template']) ? $this->config['generic_body_template'] : '';
         $body = strtr($bodyTemplate, $vars);
-        $requestEndpoint = $url;
-
-        if ($method === 'GET') {
-            $separator = strpos($url, '?') === false ? '?' : '&';
-            $target = $url . ($body !== '' ? $separator . ltrim($body, '?&') : '');
-            $requestEndpoint = $target;
-            $response = $this->http->request('GET', $target, $headers);
-        } elseif ($method === 'POST_FORM') {
+        if ($method === 'POST_FORM') {
             $headers['Content-Type'] = 'application/x-www-form-urlencoded';
             $response = $this->http->request('POST', $url, $headers, $body);
         } else {
@@ -64,24 +71,18 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
         }
 
         $messageId = null;
-        $messageIdPath = isset($this->config['generic_message_id_path']) ? trim($this->config['generic_message_id_path']) : '';
         if ($response['ok'] && $messageIdPath !== '' && is_array($response['json'])) {
             $candidate = $this->readPath($response['json'], $messageIdPath);
             if ($candidate !== null && !is_array($candidate) && !is_object($candidate)) {
                 $messageId = trim((string) $candidate);
             }
         }
-        $accepted = !empty($response['ok']);
-        if ($messageIdPath !== '' && ($messageId === null || $messageId === '')) {
-            // When the administrator configured a response contract, a malformed
-            // or missing message ID must fail closed instead of treating HTTP 2xx
-            // alone as proof that an SMS was accepted.
-            $accepted = false;
-        }
+        // HTTP 2xx alone is never proof that a provider accepted the message.
+        $accepted = !empty($response['ok']) && $messageId !== null && $messageId !== '';
         $detail = $accepted ? 'Generic provider accepted the request.' : ($response['error'] ?: 'Generic provider response did not satisfy the configured success contract.');
         ModuleLogger::providerCall('generic', 'send', array(
             'method' => $method,
-            'endpoint' => $requestEndpoint,
+            'endpoint' => $url,
             'headers' => $headers,
             'body' => $body,
             'mode' => $message->mode,
@@ -101,6 +102,9 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
         $path = isset($this->config['generic_status_path']) ? trim($this->config['generic_status_path']) : '';
         if ($url === '' || $path === '') {
             return new DeliveryStatusResult(false, 'unsupported', '', 'delivery_status_unsupported');
+        }
+        if ($this->urlContainsCredential($url)) {
+            return new DeliveryStatusResult(false, 'unknown', '', 'provider_url_secret_forbidden');
         }
         $vars = array(
             '{{api_key}}'=>isset($this->config['api_key']) ? $this->config['api_key'] : '',
@@ -156,6 +160,9 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
         $path = isset($this->config['generic_balance_path']) ? trim($this->config['generic_balance_path']) : '';
         if ($url === '' || $path === '') {
             return new BalanceResult(false, '', '', 'Generic balance endpoint is not configured.');
+        }
+        if ($this->urlContainsCredential($url)) {
+            return new BalanceResult(false, '', '', 'Generic provider credentials are forbidden in URLs.');
         }
         $vars = array('{{api_key}}' => isset($this->config['api_key']) ? $this->config['api_key'] : '');
         $target = strtr($url, $vars);
@@ -224,6 +231,16 @@ class GenericHttpProvider implements SmsProviderInterface, BalanceProviderInterf
             }
         }
         return $headers;
+    }
+
+    /** Prevent configured credentials from entering request targets or access logs. */
+    private function urlContainsCredential($url)
+    {
+        $url = (string)$url;
+        if (strpos($url, '{{api_key}}') !== false) { return true; }
+        $apiKey = isset($this->config['api_key']) ? (string)$this->config['api_key'] : '';
+        if ($apiKey === '') { return false; }
+        return strpos($url, $apiKey) !== false || strpos($url, rawurlencode($apiKey)) !== false;
     }
 
     /**

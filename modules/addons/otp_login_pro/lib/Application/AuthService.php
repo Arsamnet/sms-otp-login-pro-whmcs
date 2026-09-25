@@ -7,6 +7,7 @@ if (!defined('WHMCS')) {
 }
 
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
+use OtpLoginPro\WhmcsOtp\Support\UrlSecurity;
 use WHMCS\Database\Capsule;
 
 /** Creates official WHMCS one-time SSO links after OTP verification. */
@@ -72,13 +73,7 @@ class AuthService
     private function sameOriginRedirect($redirect)
     {
         $systemUrl=(string)Capsule::table('tblconfiguration')->where('setting','SystemURL')->value('value');
-        $target=parse_url((string)$redirect); $base=parse_url($systemUrl);
-        if(!is_array($target)||!is_array($base)||empty($target['scheme'])||empty($target['host'])||empty($base['scheme'])||empty($base['host'])){return false;}
-        $targetPort=isset($target['port'])?(int)$target['port']:(strtolower((string)$target['scheme'])==='https'?443:80);
-        $basePort=isset($base['port'])?(int)$base['port']:(strtolower((string)$base['scheme'])==='https'?443:80);
-        return strtolower((string)$target['scheme'])===strtolower((string)$base['scheme'])
-            && strtolower(rtrim((string)$target['host'],'.'))===strtolower(rtrim((string)$base['host'],'.'))
-            && $targetPort===$basePort;
+        return UrlSecurity::isSameOriginHttps((string)$redirect,$systemUrl);
     }
 
     /** @return void */

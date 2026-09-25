@@ -1,0 +1,476 @@
+{
+  ".codex/hooks.json": {
+    "mtime": 1790283321.7202756,
+    "seen": 1790327668.6072981,
+    "ast_hash": "005ac71c84af2cae38e255e2b9de2411",
+    "semantic_hash": "005ac71c84af2cae38e255e2b9de2411"
+  },
+  "modules/addons/otp_login_pro/admin-ajax.php": {
+    "mtime": 1790280277.8613214,
+    "seen": 1790327668.607302,
+    "ast_hash": "1bf8ef7e35954f4a10b27f3b5f47f359",
+    "semantic_hash": "1bf8ef7e35954f4a10b27f3b5f47f359"
+  },
+  "modules/addons/otp_login_pro/assets/js/admin.js": {
+    "mtime": 1790328987.9754162,
+    "seen": 1790329046.791331,
+    "ast_hash": "4a10fce08a2822ca5a2bddf8e71cfede",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/assets/js/login.js": {
+    "mtime": 1790329176.9378932,
+    "seen": 1790329190.6507509,
+    "ast_hash": "4ff08eac63f18efdfbe9d4fe77ee89f9",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/assets/js/profile-completion.js": {
+    "mtime": 1790277473.4407766,
+    "seen": 1790327668.607307,
+    "ast_hash": "c8fe179e55d9d2b8877aca0ccac5698a",
+    "semantic_hash": "c8fe179e55d9d2b8877aca0ccac5698a"
+  },
+  "modules/addons/otp_login_pro/composer.json": {
+    "mtime": 1790334132.8267665,
+    "seen": 1790334295.78588,
+    "ast_hash": "a3ee1e4540b3481fc4a0e5b86ea14915",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/hooks.php": {
+    "mtime": 1790329176.8394878,
+    "seen": 1790329190.6507561,
+    "ast_hash": "491f940eb042b935779a2446276084c7",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lang/english.php": {
+    "mtime": 1790334132.5938818,
+    "seen": 1790334295.785882,
+    "ast_hash": "98aeaef861093e19e09cb317bf9b5935",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lang/farsi.php": {
+    "mtime": 1790328764.0182636,
+    "seen": 1790329046.79134,
+    "ast_hash": "2ea14d668b6ebddaf85cb6f7a74f3863",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Application/AdminBalanceController.php": {
+    "mtime": 1790280277.8630333,
+    "seen": 1790327668.607311,
+    "ast_hash": "74738eb9f0db1607db27e7f5dea6fc20",
+    "semantic_hash": "74738eb9f0db1607db27e7f5dea6fc20"
+  },
+  "modules/addons/otp_login_pro/lib/Application/AdminController.php": {
+    "mtime": 1790329026.5918992,
+    "seen": 1790329046.791342,
+    "ast_hash": "1fff5db34b02ba9d149cae8ade55f48b",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Application/AdminMessageController.php": {
+    "mtime": 1790280277.8635504,
+    "seen": 1790327668.607313,
+    "ast_hash": "b83e06b897067b352061278af1481434",
+    "semantic_hash": "b83e06b897067b352061278af1481434"
+  },
+  "modules/addons/otp_login_pro/lib/Application/AuthService.php": {
+    "mtime": 1790328801.1845517,
+    "seen": 1790329046.7913442,
+    "ast_hash": "b385b7213176a1b3ccebbfb9567a6455",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Application/BalanceService.php": {
+    "mtime": 1790280277.8640118,
+    "seen": 1790327668.6073148,
+    "ast_hash": "e30217a3ac72766fe145ca953a6fc797",
+    "semantic_hash": "e30217a3ac72766fe145ca953a6fc797"
+  },
+  "modules/addons/otp_login_pro/lib/Application/ClientController.php": {
+    "mtime": 1790328775.2912805,
+    "seen": 1790329046.7913458,
+    "ast_hash": "cc6e1d6000970351d372ae241f3c7d5f",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Application/ClientResolver.php": {
+    "mtime": 1790280277.8643506,
+    "seen": 1790327668.607316,
+    "ast_hash": "e92c5fabd73521a354ac4c1970ebcfd9",
+    "semantic_hash": "e92c5fabd73521a354ac4c1970ebcfd9"
+  },
+  "modules/addons/otp_login_pro/lib/Application/DeliveryStatusService.php": {
+    "mtime": 1790280277.8645067,
+    "seen": 1790327668.607317,
+    "ast_hash": "c86e1cfb5cb91f30cbe8a2911a04dd65",
+    "semantic_hash": "c86e1cfb5cb91f30cbe8a2911a04dd65"
+  },
+  "modules/addons/otp_login_pro/lib/Application/OtpService.php": {
+    "mtime": 1790328772.7814307,
+    "seen": 1790329046.791349,
+    "ast_hash": "14685802f1feb7ec44cbb564daebe39a",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Application/ProfileCompletionService.php": {
+    "mtime": 1790280277.8648462,
+    "seen": 1790327668.607319,
+    "ast_hash": "655931c463a9d929992975a1c4f4c186",
+    "semantic_hash": "655931c463a9d929992975a1c4f4c186"
+  },
+  "modules/addons/otp_login_pro/lib/Application/RegistrationService.php": {
+    "mtime": 1790280277.8650033,
+    "seen": 1790327668.607319,
+    "ast_hash": "5ade4197dd7bdc97fc2a41e26a8e915d",
+    "semantic_hash": "5ade4197dd7bdc97fc2a41e26a8e915d"
+  },
+  "modules/addons/otp_login_pro/lib/Application/SupportDiagnostics.php": {
+    "mtime": 1790280277.865188,
+    "seen": 1790327668.60732,
+    "ast_hash": "208f27546dcdd4abb39dcf2599f8aa0a",
+    "semantic_hash": "208f27546dcdd4abb39dcf2599f8aa0a"
+  },
+  "modules/addons/otp_login_pro/lib/Application/SupportMailer.php": {
+    "mtime": 1790280277.8654146,
+    "seen": 1790327668.607321,
+    "ast_hash": "eb0c43e78d989344e25f12e427f6c430",
+    "semantic_hash": "eb0c43e78d989344e25f12e427f6c430"
+  },
+  "modules/addons/otp_login_pro/lib/Application/SupportStorage.php": {
+    "mtime": 1790280277.8655732,
+    "seen": 1790327668.6073222,
+    "ast_hash": "2b175715f02bf9c0a2a03c76dfaa42fb",
+    "semantic_hash": "2b175715f02bf9c0a2a03c76dfaa42fb"
+  },
+  "modules/addons/otp_login_pro/lib/Application/UpdateManager.php": {
+    "mtime": 1790328988.1939204,
+    "seen": 1790329046.791355,
+    "ast_hash": "f2e1697fd5092272686074197350436c",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Contracts/BalanceProviderInterface.php": {
+    "mtime": 1790280277.8659484,
+    "seen": 1790327668.607324,
+    "ast_hash": "a4f531a0dd09555745109c7474394d26",
+    "semantic_hash": "a4f531a0dd09555745109c7474394d26"
+  },
+  "modules/addons/otp_login_pro/lib/Contracts/DeliveryStatusProviderInterface.php": {
+    "mtime": 1790280277.8660862,
+    "seen": 1790327668.6073248,
+    "ast_hash": "cdcf26a548a1388ab8c61ae4105c959b",
+    "semantic_hash": "cdcf26a548a1388ab8c61ae4105c959b"
+  },
+  "modules/addons/otp_login_pro/lib/Contracts/SettingsRepositoryInterface.php": {
+    "mtime": 1790280277.8662262,
+    "seen": 1790327668.6073248,
+    "ast_hash": "91aa468786eebade2500b28a27fb7385",
+    "semantic_hash": "91aa468786eebade2500b28a27fb7385"
+  },
+  "modules/addons/otp_login_pro/lib/Contracts/SmsProviderInterface.php": {
+    "mtime": 1790280277.8663924,
+    "seen": 1790327668.607326,
+    "ast_hash": "cc35df1d291ea29d6c877f9722c177cc",
+    "semantic_hash": "cc35df1d291ea29d6c877f9722c177cc"
+  },
+  "modules/addons/otp_login_pro/lib/Domain/BalanceResult.php": {
+    "mtime": 1790280277.8665648,
+    "seen": 1790327668.607327,
+    "ast_hash": "b0c5c518a72a749f2eefc3199ebdf211",
+    "semantic_hash": "b0c5c518a72a749f2eefc3199ebdf211"
+  },
+  "modules/addons/otp_login_pro/lib/Domain/ClientIdentity.php": {
+    "mtime": 1790280277.8667054,
+    "seen": 1790327668.607328,
+    "ast_hash": "54b6088fc67e93349fa6cacc90319a00",
+    "semantic_hash": "54b6088fc67e93349fa6cacc90319a00"
+  },
+  "modules/addons/otp_login_pro/lib/Domain/DeliveryStatusResult.php": {
+    "mtime": 1790280277.8668337,
+    "seen": 1790327668.6073291,
+    "ast_hash": "882e65b3c004b2f12276187e3272f2ad",
+    "semantic_hash": "882e65b3c004b2f12276187e3272f2ad"
+  },
+  "modules/addons/otp_login_pro/lib/Domain/SmsMessage.php": {
+    "mtime": 1790280277.8669825,
+    "seen": 1790327668.6073291,
+    "ast_hash": "f7704887960b3539f418d2b3a49c8b3a",
+    "semantic_hash": "f7704887960b3539f418d2b3a49c8b3a"
+  },
+  "modules/addons/otp_login_pro/lib/Domain/SmsResult.php": {
+    "mtime": 1790280277.867116,
+    "seen": 1790327668.60733,
+    "ast_hash": "ac3acb472219b331d8d0887705acb7fe",
+    "semantic_hash": "ac3acb472219b331d8d0887705acb7fe"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Http/HttpClient.php": {
+    "mtime": 1790328801.2971013,
+    "seen": 1790329046.7913659,
+    "ast_hash": "14109e9596b00fc5f2d4b15e0a50d0cf",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/AuditRepository.php": {
+    "mtime": 1790328744.9785218,
+    "seen": 1790329046.7913668,
+    "ast_hash": "f277dc85fd6f2594056fc27b5db36d3e",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/ChallengeRepository.php": {
+    "mtime": 1790280277.867626,
+    "seen": 1790327668.6073332,
+    "ast_hash": "84945fb26e3490540eb872b93de35575",
+    "semantic_hash": "84945fb26e3490540eb872b93de35575"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/MessageRepository.php": {
+    "mtime": 1790328745.1068027,
+    "seen": 1790329046.791369,
+    "ast_hash": "2a6e635c333735dfccf6847acf5d3e1c",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/ProfileRepository.php": {
+    "mtime": 1790280277.8679423,
+    "seen": 1790327668.607334,
+    "ast_hash": "b349e66f0ab8e4972f2eeaec11a0b68d",
+    "semantic_hash": "b349e66f0ab8e4972f2eeaec11a0b68d"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/RateLimiterRepository.php": {
+    "mtime": 1790280277.868041,
+    "seen": 1790327668.6073349,
+    "ast_hash": "829f7cc1450adab3165a8aeab2662bcc",
+    "semantic_hash": "829f7cc1450adab3165a8aeab2662bcc"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/SettingsRepository.php": {
+    "mtime": 1790280277.868216,
+    "seen": 1790327668.607336,
+    "ast_hash": "9b0521bd516ebe33c326635551f328c1",
+    "semantic_hash": "9b0521bd516ebe33c326635551f328c1"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Persistence/SupportRequestRepository.php": {
+    "mtime": 1790280277.8683634,
+    "seen": 1790327668.607337,
+    "ast_hash": "4eb7bacbe80acff65a3e29c0e51b66c1",
+    "semantic_hash": "4eb7bacbe80acff65a3e29c0e51b66c1"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Sms/GenericHttpProvider.php": {
+    "mtime": 1790329026.4958963,
+    "seen": 1790329046.791374,
+    "ast_hash": "e6d31206c19bae9e269641b25fcf67e6",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Sms/IpPanelProvider.php": {
+    "mtime": 1790280277.8688793,
+    "seen": 1790327668.607338,
+    "ast_hash": "2105bb249fd00640e31877ebcc5ef11a",
+    "semantic_hash": "2105bb249fd00640e31877ebcc5ef11a"
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Sms/KavenegarProvider.php": {
+    "mtime": 1790328753.9987752,
+    "seen": 1790329046.7913759,
+    "ast_hash": "f4977be5021a8ea4e490086c3c96fa13",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Infrastructure/Sms/SmsProviderFactory.php": {
+    "mtime": 1790280277.8692558,
+    "seen": 1790327668.60734,
+    "ast_hash": "a249bc02034863f19b2065ae7c62dffa",
+    "semantic_hash": "a249bc02034863f19b2065ae7c62dffa"
+  },
+  "modules/addons/otp_login_pro/lib/Support/AdminAccess.php": {
+    "mtime": 1790328988.0777936,
+    "seen": 1790329046.791378,
+    "ast_hash": "c5d995e943ac38f8bbff5be6fc66fbfa",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Support/Container.php": {
+    "mtime": 1790280277.8695753,
+    "seen": 1790327668.607342,
+    "ast_hash": "120f374f6d0554dfddc472d37a3ba72c",
+    "semantic_hash": "120f374f6d0554dfddc472d37a3ba72c"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Crypto.php": {
+    "mtime": 1790280277.8697073,
+    "seen": 1790327668.6073432,
+    "ast_hash": "2f5831fbee47bd033eac4af721df3ca5",
+    "semantic_hash": "2f5831fbee47bd033eac4af721df3ca5"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Csrf.php": {
+    "mtime": 1790280277.8698747,
+    "seen": 1790327668.6073442,
+    "ast_hash": "1457e4b93af5a7377db83f4db73d4b86",
+    "semantic_hash": "1457e4b93af5a7377db83f4db73d4b86"
+  },
+  "modules/addons/otp_login_pro/lib/Support/DatabaseLock.php": {
+    "mtime": 1790280277.8699653,
+    "seen": 1790327668.6073442,
+    "ast_hash": "f421b699f66c7c5a144f4c9cb41682ed",
+    "semantic_hash": "f421b699f66c7c5a144f4c9cb41682ed"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Digits.php": {
+    "mtime": 1790280277.8701024,
+    "seen": 1790327668.6073449,
+    "ast_hash": "1a347b5df695c836f2a19cbf7063c7e2",
+    "semantic_hash": "1a347b5df695c836f2a19cbf7063c7e2"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Input.php": {
+    "mtime": 1790280277.8701887,
+    "seen": 1790327668.6073458,
+    "ast_hash": "60580656f131a38a5290bdc2662c53e0",
+    "semantic_hash": "60580656f131a38a5290bdc2662c53e0"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Installer.php": {
+    "mtime": 1790328764.1315553,
+    "seen": 1790329046.7913852,
+    "ast_hash": "b7a049606e16eb9428254420df7a2d0a",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Support/Lang.php": {
+    "mtime": 1790280277.8705072,
+    "seen": 1790327668.607348,
+    "ast_hash": "00ca9ff0a15298db3fd0c4ab64c84cad",
+    "semantic_hash": "00ca9ff0a15298db3fd0c4ab64c84cad"
+  },
+  "modules/addons/otp_login_pro/lib/Support/ModuleLogger.php": {
+    "mtime": 1790280277.870742,
+    "seen": 1790327668.607348,
+    "ast_hash": "ee9503f74e01a2e1373c5f14a408f468",
+    "semantic_hash": "ee9503f74e01a2e1373c5f14a408f468"
+  },
+  "modules/addons/otp_login_pro/lib/Support/PatternVariables.php": {
+    "mtime": 1790280277.8709002,
+    "seen": 1790327668.607349,
+    "ast_hash": "6c9fd14ef86d24d44a661290f0cffa17",
+    "semantic_hash": "6c9fd14ef86d24d44a661290f0cffa17"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Phone.php": {
+    "mtime": 1790280277.8710392,
+    "seen": 1790327668.60735,
+    "ast_hash": "114a7eae6a850b49b9b96d435eff91f1",
+    "semantic_hash": "114a7eae6a850b49b9b96d435eff91f1"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Product.php": {
+    "mtime": 1790334132.4480731,
+    "seen": 1790334295.7859368,
+    "ast_hash": "085e765e0b8fd664173d848230f65c67",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/Support/SecurityHasher.php": {
+    "mtime": 1790280277.8712838,
+    "seen": 1790327668.607351,
+    "ast_hash": "1ce1fa51b3d36fa7d0dfd0f6185fbab9",
+    "semantic_hash": "1ce1fa51b3d36fa7d0dfd0f6185fbab9"
+  },
+  "modules/addons/otp_login_pro/lib/Support/Template.php": {
+    "mtime": 1790280277.8714192,
+    "seen": 1790327668.607352,
+    "ast_hash": "4f57ed31b8021e190fae484b8b04a756",
+    "semantic_hash": "4f57ed31b8021e190fae484b8b04a756"
+  },
+  "modules/addons/otp_login_pro/lib/Support/UrlSecurity.php": {
+    "mtime": 1790328801.0900006,
+    "seen": 1790329046.791393,
+    "ast_hash": "10ce166f82417cada130f58641b68f9e",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/lib/bootstrap.php": {
+    "mtime": 1790277473.4477966,
+    "seen": 1790327668.6073542,
+    "ast_hash": "4311a89222dfd32195819f2bd450933d",
+    "semantic_hash": "4311a89222dfd32195819f2bd450933d"
+  },
+  "modules/addons/otp_login_pro/otp_login_pro.php": {
+    "mtime": 1790277473.4479015,
+    "seen": 1790327668.6073549,
+    "ast_hash": "4bb3e9d9f3c5a0cae29be657ad885755",
+    "semantic_hash": "4bb3e9d9f3c5a0cae29be657ad885755"
+  },
+  "modules/addons/otp_login_pro/tests/release_1_1_smoke.php": {
+    "mtime": 1790280277.871686,
+    "seen": 1790327668.6073549,
+    "ast_hash": "df1f552129d78de277c0c2fe052e68b2",
+    "semantic_hash": "df1f552129d78de277c0c2fe052e68b2"
+  },
+  "modules/addons/otp_login_pro/tests/security_1_2_smoke.php": {
+    "mtime": 1790329177.0447767,
+    "seen": 1790329190.6508212,
+    "ast_hash": "b2649c3a7acec705523c0172da5f5d95",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/tests/smoke.php": {
+    "mtime": 1790334132.9366362,
+    "seen": 1790334295.7859461,
+    "ast_hash": "ff36936a8aa698858c5ee315ad71e3ee",
+    "semantic_hash": ""
+  },
+  "modules/addons/otp_login_pro/whmcs.json": {
+    "mtime": 1790334132.7198343,
+    "seen": 1790334295.7859468,
+    "ast_hash": "592166babc59456cac671a8939534199",
+    "semantic_hash": ""
+  },
+  "scripts/build-release.sh": {
+    "mtime": 1790334133.0558836,
+    "seen": 1790334295.7859478,
+    "ast_hash": "81bfb212cf05a6ca6745028c9025dfd8",
+    "semantic_hash": ""
+  },
+  "scripts/verify-release.sh": {
+    "mtime": 1790334227.2417674,
+    "seen": 1790334295.785949,
+    "ast_hash": "57676234b8b28713463c274f28fbad8a",
+    "semantic_hash": ""
+  },
+  "updates/stable.json": {
+    "mtime": 1790334258.5576098,
+    "seen": 1790334295.78595,
+    "ast_hash": "6e38cb7e0801c19a4b9e6abf3de0c875",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1790334132.0207424,
+    "seen": 1790334295.785951,
+    "ast_hash": "ecc783b7f4b6e31c562ed36f9a647d44",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1790334132.288305,
+    "seen": 1790334295.785952,
+    "ast_hash": "5a5dbbf24715466da4956a664de4a268",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1790334227.148307,
+    "seen": 1790334295.785953,
+    "ast_hash": "917b49c866a8707ff1b7f1af22dd754e",
+    "semantic_hash": ""
+  },
+  "SECURITY.md": {
+    "mtime": 1790280277.859567,
+    "seen": 1790327668.607363,
+    "ast_hash": "53d4d7a167cb3e3aba7c33de072be1a8",
+    "semantic_hash": "53d4d7a167cb3e3aba7c33de072be1a8"
+  },
+  "docs/DEVELOPMENT.md": {
+    "mtime": 1790280277.8607666,
+    "seen": 1790327668.6073642,
+    "ast_hash": "0ef180efa1ee9171ebd98c97820eb499",
+    "semantic_hash": "0ef180efa1ee9171ebd98c97820eb499"
+  },
+  "docs/GITHUB_PUBLISH.md": {
+    "mtime": 1790277473.439455,
+    "seen": 1790327668.6073651,
+    "ast_hash": "6e0e49376adb33f6c9efca4c87739073",
+    "semantic_hash": "6e0e49376adb33f6c9efca4c87739073"
+  },
+  "docs/RELEASE.md": {
+    "mtime": 1790334133.3705595,
+    "seen": 1790334295.785957,
+    "ast_hash": "ec854520c34436b99f7ee8dfa47a87ec",
+    "semantic_hash": ""
+  },
+  "docs/SECURITY_AUDIT_1.2.0.md": {
+    "mtime": 1790280277.8611252,
+    "seen": 1790327668.6073668,
+    "ast_hash": "88664b895e4bc6f47f709b838a8b4ac9",
+    "semantic_hash": "88664b895e4bc6f47f709b838a8b4ac9"
+  },
+  "updates/README.md": {
+    "mtime": 1790277473.4486957,
+    "seen": 1790327668.607368,
+    "ast_hash": "0a16d569a789b3cb898fb17190d45b91",
+    "semantic_hash": "0a16d569a789b3cb898fb17190d45b91"
+  }
+}

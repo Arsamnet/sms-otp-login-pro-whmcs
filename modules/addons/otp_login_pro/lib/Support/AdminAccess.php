@@ -98,7 +98,10 @@ final class AdminAccess
         }
 
         if (array_key_exists($module, $permissions)) {
-            return true;
+            $value = $permissions[$module];
+            // WHMCS versions/integrations may expose either a boolean map or a
+            // non-empty permission value. Only explicit false-like values deny.
+            return !($value === false || $value === 0 || $value === '0' || $value === null || $value === '');
         }
 
         foreach ($permissions as $key=>$value) {

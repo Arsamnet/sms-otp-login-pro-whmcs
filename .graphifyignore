@@ -1,0 +1,6 @@
+# Graphify/Codex tooling
+.codex/skills/graphify/
+.agents/skills/graphify/
+
+# Graphify generated outputs and backups
+graphify-out*/

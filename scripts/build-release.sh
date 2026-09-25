@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="1.2.0"
+VERSION="1.3.0"
 NAME="sms-otp-login-pro-for-whmcs-v${VERSION}"
 STAGE="$(mktemp -d)"
 

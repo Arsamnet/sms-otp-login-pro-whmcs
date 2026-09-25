@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "1.2.0",
-  "released_at": "2026-09-24T22:11:00+03:30",
+  "version": "1.3.0",
+  "released_at": "2026-09-25T14:32:53+03:30",
   "requires_php": "7.4.0",
   "requires_whmcs": "8.0.0",
-  "package_url": "https://raw.githubusercontent.com/Arsamnet/sms-otp-login-pro-whmcs/main/dist/sms-otp-login-pro-for-whmcs-v1.2.0.zip",
-  "sha256": "67c0db7376c23110d42cbe52e3417f2fdccdb385adb27bf2742ff1909c72fd2e",
-  "summary": "Security hardening release: atomic single-use OTP verification, resend invalidation, fail-closed account mapping, multi-dimensional rate limits, strict Unicode/input handling, SSRF protection, cache/log/file hardening, and security regression tests."
+  "package_url": "https://raw.githubusercontent.com/Arsamnet/sms-otp-login-pro-whmcs/main/dist/sms-otp-login-pro-for-whmcs-v1.3.0.zip",
+  "sha256": "383c5796cce8810f359f8f42bef277f349cc913a16a1fc77d95c38f15370b9ca",
+  "summary": "Security hardening release: POST-only OTP transport, explicit provider success contracts, exact-origin HTTPS SSO redirects, expanded SSRF and updater archive defenses, fail-safe audit persistence, and distributed registration limits."
 }

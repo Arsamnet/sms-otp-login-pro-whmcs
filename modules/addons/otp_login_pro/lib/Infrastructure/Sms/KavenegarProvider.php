@@ -73,13 +73,17 @@ class KavenegarProvider implements SmsProviderInterface, BalanceProviderInterfac
                 if (isset($values[1])) { $params['token2'] = $values[1]; }
                 if (isset($values[2])) { $params['token3'] = $values[2]; }
             }
-            $url = $base . '/verify/lookup.json?' . http_build_query($params);
-            $response = $this->http->request('GET', $url);
+            $url = $base . '/verify/lookup.json';
+            $response = $this->http->request('POST', $url, array(
+                'Content-Type'=>'application/x-www-form-urlencoded',
+            ), http_build_query($params, '', '&'));
         } else {
             $params = array('receptor'=>$message->mobile, 'message'=>$message->text);
             if ($message->sender !== '') { $params['sender'] = $message->sender; }
-            $url = $base . '/sms/send.json?' . http_build_query($params);
-            $response = $this->http->request('GET', $url);
+            $url = $base . '/sms/send.json';
+            $response = $this->http->request('POST', $url, array(
+                'Content-Type'=>'application/x-www-form-urlencoded',
+            ), http_build_query($params, '', '&'));
         }
 
         $status = isset($response['json']['return']['status']) ? (int) $response['json']['return']['status'] : 0;
@@ -87,7 +91,7 @@ class KavenegarProvider implements SmsProviderInterface, BalanceProviderInterfac
         $id = isset($response['json']['entries'][0]['messageid']) ? (string) $response['json']['entries'][0]['messageid'] : (isset($response['json']['entries']['messageid']) ? (string) $response['json']['entries']['messageid'] : null);
         $ok = $response['ok'] && $status === 200 && $id !== null && $id !== '';
         ModuleLogger::providerCall('kavenegar', 'send', array(
-            'method' => 'GET',
+            'method' => 'POST',
             'endpoint' => $url,
             'mode' => $message->mode,
             'params' => $params,

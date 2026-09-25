@@ -161,6 +161,8 @@ final class Installer
                 'global_verify_hourly_limit'=>'15000',
                 'global_send_minute_limit'=>'120',
                 'global_send_hourly_limit'=>'1000',
+                'global_registration_hourly_limit'=>'100',
+                'global_registration_daily_limit'=>'500',
                 'ippanel_base_url'=>'https://edge.ippanel.com/v1/api',
                 'generic_url'=>'',
                 'generic_method'=>'POST_JSON',
@@ -349,13 +351,17 @@ final class Installer
                 'request_session_hourly_limit'=>'10','request_client_hourly_limit'=>'5',
                 'resend_identity_hourly_limit'=>'3','resend_ip_hourly_limit'=>'12','resend_session_hourly_limit'=>'6',
                 'verify_identity_10m_limit'=>'12','verify_ip_10m_limit'=>'60','verify_session_10m_limit'=>'30',
-                'global_send_minute_limit'=>'120','global_send_hourly_limit'=>'1000'
+                'global_send_minute_limit'=>'120','global_send_hourly_limit'=>'1000',
+                'global_registration_hourly_limit'=>'100','global_registration_daily_limit'=>'500'
             );
             foreach ($securityDefaults as $key=>$value) {
                 if ($repo->get($key, null) === null) { $repo->set($key, $value, false); }
             }
             self::ensureSecurityKey($repo);
             self::hardenSecuritySettings($repo);
+            if (!in_array((string)$repo->get('generic_method','POST_JSON'), array('POST_JSON','POST_FORM'), true)) {
+                $repo->set('generic_method','POST_JSON',false);
+            }
         }
     }
 

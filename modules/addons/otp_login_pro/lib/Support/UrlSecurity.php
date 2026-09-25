@@ -85,12 +85,56 @@ final class UrlSecurity
         $ip = (string) $ip;
         if (filter_var($ip, FILTER_VALIDATE_IP) === false) { return false; }
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) { return false; }
-        // Explicitly cover ranges that historically varied between PHP filter versions.
-        if (preg_match('/^(?:0\.|10\.|127\.|169\.254\.|192\.0\.0\.|192\.0\.2\.|192\.168\.|198\.18\.|198\.19\.|198\.51\.100\.|203\.0\.113\.|224\.|240\.|255\.)/', $ip)) { return false; }
-        if (preg_match('/^172\.(?:1[6-9]|2[0-9]|3[01])\./', $ip)) { return false; }
-        if (preg_match('/^100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./', $ip)) { return false; }
-        $lower = strtolower($ip);
-        if ($lower === '::' || $lower === '::1' || strpos($lower, 'fe8') === 0 || strpos($lower, 'fe9') === 0 || strpos($lower, 'fea') === 0 || strpos($lower, 'feb') === 0 || strpos($lower, 'fc') === 0 || strpos($lower, 'fd') === 0 || strpos($lower, '2001:db8') === 0) { return false; }
+        // Explicit binary CIDR checks cover PHP-version differences and IPv6
+        // transition/special-purpose ranges that can tunnel requests elsewhere.
+        $blocked = array(
+            '0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8','169.254.0.0/16',
+            '172.16.0.0/12','192.0.0.0/24','192.0.2.0/24','192.88.99.0/24','192.168.0.0/16',
+            '198.18.0.0/15','198.51.100.0/24','203.0.113.0/24','224.0.0.0/4','240.0.0.0/4',
+            '::/128','::1/128','::ffff:0:0/96','64:ff9b::/96','64:ff9b:1::/48','100::/64',
+            '2001::/23','2001:db8::/32','2002::/16','3fff::/20','fc00::/7','fe80::/10','ff00::/8',
+        );
+        foreach ($blocked as $cidr) {
+            if (self::inCidr($ip, $cidr)) { return false; }
+        }
         return true;
+    }
+
+    /** Validate a security-sensitive redirect against one configured HTTPS origin. */
+    public static function isSameOriginHttps($redirect, $baseUrl)
+    {
+        $redirect = (string)$redirect;
+        $baseUrl = (string)$baseUrl;
+        if ($redirect === '' || $baseUrl === '' || strlen($redirect) > 4096 || strlen($baseUrl) > 4096) { return false; }
+        if (preg_match('/[\\\\\x00-\x20\x7f]/', $redirect) || preg_match('/[\\\\\x00-\x20\x7f]/', $baseUrl)) { return false; }
+        $target = parse_url($redirect);
+        $base = parse_url($baseUrl);
+        if (!is_array($target) || !is_array($base) || !empty($target['user']) || !empty($target['pass']) || !empty($base['user']) || !empty($base['pass'])) { return false; }
+        if (strtolower(isset($target['scheme']) ? (string)$target['scheme'] : '') !== 'https'
+            || strtolower(isset($base['scheme']) ? (string)$base['scheme'] : '') !== 'https') { return false; }
+        $targetHost = strtolower(rtrim(isset($target['host']) ? (string)$target['host'] : '', '.'));
+        $baseHost = strtolower(rtrim(isset($base['host']) ? (string)$base['host'] : '', '.'));
+        if ($targetHost === '' || $baseHost === '' || !hash_equals($baseHost, $targetHost)) { return false; }
+        $targetPort = isset($target['port']) ? (int)$target['port'] : 443;
+        $basePort = isset($base['port']) ? (int)$base['port'] : 443;
+        return $targetPort === $basePort;
+    }
+
+    /** @param string $ip @param string $cidr @return bool */
+    private static function inCidr($ip, $cidr)
+    {
+        list($network, $bits) = explode('/', (string)$cidr, 2);
+        $addressBytes = @inet_pton((string)$ip);
+        $networkBytes = @inet_pton($network);
+        if ($addressBytes === false || $networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) { return false; }
+        $bits = (int)$bits;
+        $maxBits = strlen($addressBytes) * 8;
+        if ($bits < 0 || $bits > $maxBits) { return false; }
+        $whole = intdiv($bits, 8);
+        $remaining = $bits % 8;
+        if ($whole > 0 && substr($addressBytes, 0, $whole) !== substr($networkBytes, 0, $whole)) { return false; }
+        if ($remaining === 0) { return true; }
+        $mask = (0xFF << (8 - $remaining)) & 0xFF;
+        return (ord($addressBytes[$whole]) & $mask) === (ord($networkBytes[$whole]) & $mask);
     }
 }

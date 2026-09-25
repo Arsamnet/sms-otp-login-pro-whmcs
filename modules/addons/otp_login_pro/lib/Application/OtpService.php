@@ -242,6 +242,11 @@ class OtpService
                     } elseif ($resolved) {
                         $clientId=(int)$resolved->clientId;
                     } elseif ($resolutionStatus==='not_found') {
+                        if (!$this->consume('registration:global:hour',$this->settingInt('global_registration_hourly_limit',100,10,1000),3600)
+                            || !$this->consume('registration:global:day',$this->settingInt('global_registration_daily_limit',500,50,5000),86400)) {
+                            $this->audit->log('otp_registration','failure',null,(string)$row->identity_hash,$ipHash,'rate_limited',$sessionHash);
+                            throw new \RuntimeException('REGISTRATION_RATE_LIMITED');
+                        }
                         $clientId=$this->registration->registerVerifiedMobile($mobile,$ip);
                         $newlyRegistered=true;
                     } else {

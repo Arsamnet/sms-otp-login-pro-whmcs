@@ -7,6 +7,7 @@ if (!defined('WHMCS')) {
 }
 
 use WHMCS\Database\Capsule;
+use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 
 /**
  * Security-oriented audit logger. It never stores OTP values or full mobiles.
@@ -28,15 +29,33 @@ class AuditRepository
      */
     public function log($event, $status, $clientId, $identityHash, $ipHash, $message = '', $sessionHash = '')
     {
-        Capsule::table(self::TABLE)->insert(array(
-            'event_name' => substr((string) $event, 0, 64),
-            'status' => substr((string) $status, 0, 16),
-            'client_id' => $clientId ? (int) $clientId : null,
-            'identity_hash' => substr((string) $identityHash, 0, 64),
-            'ip_hash' => substr((string) $ipHash, 0, 64),
-            'session_hash' => substr((string) $sessionHash, 0, 64),
-            'message' => substr((string) $message, 0, 500),
-            'created_at' => date('Y-m-d H:i:s'),
+        try {
+            Capsule::table(self::TABLE)->insert(array(
+                'event_name' => substr((string) $event, 0, 64),
+                'status' => substr((string) $status, 0, 16),
+                'client_id' => $clientId ? (int) $clientId : null,
+                'identity_hash' => substr((string) $identityHash, 0, 64),
+                'ip_hash' => substr((string) $ipHash, 0, 64),
+                'session_hash' => substr((string) $sessionHash, 0, 64),
+                'message' => substr((string) $message, 0, 500),
+                'created_at' => date('Y-m-d H:i:s'),
+            ));
+        } catch (\Exception $e) {
+            self::reportFailure($event, $clientId, $e);
+        } catch (\Throwable $e) {
+            self::reportFailure($event, $clientId, $e);
+        }
+    }
+
+    /** Security logging is best-effort and must never change authentication outcomes. */
+    private static function reportFailure($event, $clientId, $error)
+    {
+        ModuleLogger::event('security.audit_write_failed', array(
+            'event_name'=>substr((string)$event, 0, 64),
+            'client_id'=>$clientId ? (int)$clientId : null,
+        ), array(
+            'result'=>'warning',
+            'exception'=>is_object($error) ? get_class($error) : 'unknown',
         ));
     }
 

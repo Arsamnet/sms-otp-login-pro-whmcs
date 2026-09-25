@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The project follows Sem
 
 No changes yet.
 
+## [1.3.0] - 2026-09-25
+
+### Security
+- OTP-bearing Kavenegar and Generic provider sends now use HTTPS POST bodies; Generic GET delivery is rejected and API keys are forbidden in configurable endpoint URLs.
+- Generic providers must return a configured message identifier before an HTTP 2xx response is accepted as a successful send.
+- WHMCS SSO handoff now requires an exact same-origin HTTPS redirect, and the direct module fallback uses an internal relative redirect.
+- Security audit and SMS archive write failures are fail-safe and no longer interrupt OTP delivery or authentication finalization.
+- Added global hourly/daily caps for verified-mobile auto-registration to limit distributed account-creation abuse.
+- Expanded SSRF defenses for special/transition IPv6 ranges and blocked authority/framing header overrides in provider requests.
+- Tightened updater URL authority validation, HTTPS-only cURL protocols, duplicate/special ZIP entry rejection, and post-extraction link/path validation.
+- Corrected addon-permission map handling so an explicitly false WHMCS module permission cannot be treated as access.
+- Kept the browser OTP input length synchronized with the configured secure 6–8 digit server-side OTP length.
+
+### Tests
+- Added behavioral security checks for provider fail-closed responses, POST-only OTP transport, log redaction, HTTPS redirect policy, and IPv6 SSRF edge cases.
+
 ## [1.1.1] - 2026-09-24
 
 ### Fixed

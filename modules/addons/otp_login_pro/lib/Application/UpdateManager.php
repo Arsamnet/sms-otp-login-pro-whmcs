@@ -284,6 +284,8 @@ final class UpdateManager
         curl_setopt($ch, CURLOPT_TIMEOUT, 90);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        if (defined('CURLOPT_PROTOCOLS') && defined('CURLPROTO_HTTPS')) { curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS); }
+        if (defined('CURLOPT_REDIR_PROTOCOLS') && defined('CURLPROTO_HTTPS')) { curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS); }
         curl_setopt($ch, CURLOPT_USERAGENT, Product::NAME_EN . '/' . Product::VERSION);
         curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($ch, $data) use ($fh, &$bytes) {
             $length = strlen($data);
@@ -318,11 +320,13 @@ final class UpdateManager
             $this->removeDirectory($stageRoot);
             throw new \RuntimeException('UPDATE_PACKAGE_INVALID');
         }
+        $stageValidated = false;
         try {
             if ($zip->numFiles <= 0 || $zip->numFiles > self::MAX_ARCHIVE_ENTRIES) {
                 throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE');
             }
             $uncompressedBytes = 0;
+            $archiveNames = array();
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = (string) $zip->getNameIndex($i);
                 $stat = $zip->statIndex($i);
@@ -331,9 +335,12 @@ final class UpdateManager
                     if ($uncompressedBytes > self::MAX_UNCOMPRESSED_BYTES) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
                 }
                 $normalized = str_replace('\\', '/', $name);
-                if ($normalized === '' || strpos($normalized, "\0") !== false || $normalized[0] === '/' || preg_match('#(^|/)\.\.(/|$)#', $normalized)) {
+                if ($normalized === '' || strpos($normalized, "\0") !== false || strpos($normalized, ':') !== false || $normalized[0] === '/' || preg_match('#(^|/)\.\.(/|$)#', $normalized)) {
                     throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE');
                 }
+                $archiveKey = strtolower(rtrim($normalized, '/'));
+                if ($archiveKey !== '' && isset($archiveNames[$archiveKey])) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
+                $archiveNames[$archiveKey] = true;
                 if (strpos($normalized, 'otp_login_pro/') !== 0 && rtrim($normalized, '/') !== 'otp_login_pro') {
                     throw new \RuntimeException('UPDATE_PACKAGE_INVALID');
                 }
@@ -341,15 +348,18 @@ final class UpdateManager
                     $opsys = 0; $attr = 0;
                     if ($zip->getExternalAttributesIndex($i, $opsys, $attr)) {
                         $type = ($attr >> 16) & 0170000;
-                        if ($type === 0120000) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
+                        if ($type !== 0 && !in_array($type, array(0040000,0100000), true)) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
                     }
                 }
             }
             if (!$zip->extractTo($stageRoot)) {
                 throw new \RuntimeException('UPDATE_PACKAGE_INVALID');
             }
+            $this->assertExtractedTreeSafe($stageRoot);
+            $stageValidated = true;
         } finally {
             $zip->close();
+            if (!$stageValidated) { $this->removeDirectory($stageRoot); }
         }
         $source = $stageRoot . DIRECTORY_SEPARATOR . 'otp_login_pro';
         foreach (array('otp_login_pro.php','hooks.php','lib/bootstrap.php','lib/Support/Product.php') as $required) {
@@ -428,6 +438,10 @@ final class UpdateManager
         if (!is_array($parts) || strtolower(isset($parts['scheme']) ? $parts['scheme'] : '') !== 'https') {
             throw new \RuntimeException('UPDATE_SOURCE_NOT_ALLOWED');
         }
+        if (!empty($parts['user']) || !empty($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || (isset($parts['port']) && (int)$parts['port'] !== 443)) {
+            throw new \RuntimeException('UPDATE_SOURCE_NOT_ALLOWED');
+        }
         $host = strtolower(isset($parts['host']) ? $parts['host'] : '');
         if ($host !== 'raw.githubusercontent.com') {
             throw new \RuntimeException('UPDATE_SOURCE_NOT_ALLOWED');
@@ -457,6 +471,8 @@ final class UpdateManager
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        if (defined('CURLOPT_PROTOCOLS') && defined('CURLPROTO_HTTPS')) { curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS); }
+        if (defined('CURLOPT_REDIR_PROTOCOLS') && defined('CURLPROTO_HTTPS')) { curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS); }
         curl_setopt($ch, CURLOPT_USERAGENT, Product::NAME_EN . '/' . Product::VERSION);
         curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($ch, $data) use (&$body, &$bytes, $limit) {
             $bytes += strlen($data);
@@ -523,8 +539,27 @@ final class UpdateManager
         if (!is_dir($this->dataRoot) && !@mkdir($this->dataRoot, 0750, true) && !is_dir($this->dataRoot)) { return; }
         $htaccess = $this->dataRoot . DIRECTORY_SEPARATOR . '.htaccess';
         if (!is_file($htaccess)) { @file_put_contents($htaccess, "Require all denied\nDeny from all\n"); }
-        $index = $this->dataRoot . DIRECTORY_SEPARATOR . 'index.html';
-        if (!is_file($index)) { @file_put_contents($index, ''); }
+        $webConfig = $this->dataRoot . DIRECTORY_SEPARATOR . 'web.config';
+        if (!is_file($webConfig)) { @file_put_contents($webConfig, '<configuration><system.webServer><authorization><deny users="*" /></authorization></system.webServer></configuration>'); }
+        $index = $this->dataRoot . DIRECTORY_SEPARATOR . 'index.php';
+        if (!is_file($index)) { @file_put_contents($index, "<?php http_response_code(403); exit;\n"); }
+    }
+
+    /** Reject links or paths escaping the staging root after ZIP extraction. */
+    private function assertExtractedTreeSafe($stageRoot)
+    {
+        $realRoot = realpath((string)$stageRoot);
+        if ($realRoot === false) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
+        $prefix = rtrim($realRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($stageRoot, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($iterator as $item) {
+            if ($item->isLink() || (!$item->isDir() && !$item->isFile())) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
+            $real = realpath($item->getPathname());
+            if ($real === false || strpos($real, $prefix) !== 0) { throw new \RuntimeException('UPDATE_PACKAGE_UNSAFE'); }
+        }
     }
 
     /** @param string $path @return void */

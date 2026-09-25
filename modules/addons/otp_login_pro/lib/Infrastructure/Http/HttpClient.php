@@ -40,6 +40,7 @@ class HttpClient
         if($headers){$lines=array();foreach($headers as $key=>$value){
             $key=(string)$key;$value=(string)$value;
             if(!preg_match('/^[A-Za-z0-9-]{1,64}$/D',$key)||preg_match('/[\r\n]/',$value)){curl_close($ch);return $this->failure('Invalid HTTP header.');}
+            if(in_array(strtolower($key),array('host','content-length','transfer-encoding','connection','proxy-connection','proxy-authorization'),true)){curl_close($ch);return $this->failure('Forbidden HTTP header.');}
             $lines[]=$key.': '.$value;
         }curl_setopt($ch,CURLOPT_HTTPHEADER,$lines);}
         if($body!==null&&$method!=='GET'){curl_setopt($ch,CURLOPT_POSTFIELDS,(string)$body);}

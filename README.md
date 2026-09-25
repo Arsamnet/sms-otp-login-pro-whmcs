@@ -1,14 +1,18 @@
 # SMS OTP Login Pro for WHMCS
 
-**Version:** 1.2.0  
-**Author:** Arsam Net  
+**Version:** 1.3.0
+**Author:** Arsam Net
 **Module ID:** `otp_login_pro`
 
 SMS OTP Login Pro is a production-ready WHMCS addon that adds mobile SMS OTP authentication alongside the native email/password login flow without modifying WHMCS core or active theme files.
 
-## Version 1.2.0 highlights
+## Version 1.3.0 highlights
 
-- Unified mobile OTP and native WHMCS email/password authentication.\n- Security-hardened OTP lifecycle with keyed OTP storage, same-session binding, atomic single-use verification, old-code invalidation on resend, fail-closed account mapping, and multi-dimensional server-side abuse limits.
+- Unified mobile OTP and native WHMCS email/password authentication.
+- OTP-bearing Kavenegar and Generic provider requests use HTTPS POST bodies, with explicit provider response contracts before a send is accepted.
+- SSO handoffs require an exact same-origin HTTPS redirect; direct fallbacks remain internal relative paths.
+- Expanded SSRF, updater URL/archive, provider-header, and registration-rate defenses.
+- Security audit and SMS archive persistence failures are logged safely without interrupting successful authentication or delivery flows.
 - IPPanel Edge, Kavenegar, and Generic HTTPS SMS providers.
 - Six-digit OTP AutoFill, paste normalization, retry/backoff, request locking, rate limits, and secure verified-mobile registration.
 - Searchable/paginated SMS archive and activity history, each with its own explicit clear action.
@@ -31,7 +35,7 @@ The updater accepts packages only from the repository's `main/dist/` path. Befor
 
 Before every automatic update or rollback, the currently installed addon files are snapshotted under the protected shared data directory. The five newest snapshots are retained. Database migrations remain additive; rollback restores addon files and never performs destructive schema downgrades.
 
-Version 1.1.0 introduced the updater. Version 1.2.0 keeps the same administrator-controlled update/rollback workflow and adds authentication-focused security hardening.
+Version 1.1.0 introduced the updater. Version 1.3.0 keeps the same administrator-controlled update/rollback workflow and further hardens URL authority checks, cURL protocol restrictions, archive validation, and extracted-tree safety checks.
 
 ## Support and diagnostics
 
@@ -64,7 +68,10 @@ Then enable the addon from **System Settings → Addon Modules** and assign admi
 
 The source repository includes tests, development documentation, release scripts, and the stable updater manifest. The deployment artifact is:
 
-`dist/sms-otp-login-pro-for-whmcs-v1.2.0.zip`
+`dist/sms-otp-login-pro-for-whmcs-v1.3.0.zip`
 
 It contains a single top-level `otp_login_pro/` directory and excludes development-only tests, Composer metadata, and source documentation.
-\n## Security audit\n\nVersion 1.2.0 was reviewed against the addon-specific threat model and OWASP/WHMCS security guidance. The source repository contains `docs/SECURITY_AUDIT_1.2.0.md` and automated dependency-free security smoke checks. Security controls are server-side; browser timers and disabled buttons are treated as UX only.\n
+
+## Security audit
+
+The v1.2.0 baseline was reviewed against the addon-specific threat model and OWASP/WHMCS security guidance. Version 1.3.0 extends those controls and the dependency-free security regression checks. The source repository retains `docs/SECURITY_AUDIT_1.2.0.md` as the historical audit record. Security controls are server-side; browser timers and disabled buttons are treated as UX only.

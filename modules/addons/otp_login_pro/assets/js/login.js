@@ -21,6 +21,7 @@
     var nativeUsername = nativeForm.querySelector('input[name="username"]');
     var sourceGroup = nativeUsername && nativeUsername.closest ? nativeUsername.closest('.form-group') : null;
     var uiBusy = false;
+    var activeOtpLength = Math.max(6, Math.min(8, parseInt(config.otpLength || 6, 10) || 6));
 
     function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -43,7 +44,7 @@
         };
         return String(value || '').replace(/[\u06F0-\u06F9\u0660-\u0669]/g, function (digit) {
             return map[digit] || '';
-        }).replace(/[^0-9]/g, '').slice(0, 6);
+        }).replace(/[^0-9]/g, '').slice(0, activeOtpLength);
     }
     function requestId(prefix) {
         var suffix = '';
@@ -230,7 +231,7 @@
     codeField.input.setAttribute('inputmode', 'numeric');
     codeField.input.setAttribute('autocomplete', 'one-time-code');
     codeField.input.setAttribute('pattern', '[0-9]*');
-    codeField.input.setAttribute('maxlength', '6');
+    codeField.input.setAttribute('maxlength', String(activeOtpLength));
     codeField.input.setAttribute('enterkeyhint', 'done');
     verifyForm.appendChild(codeField.group);
     var verifyButton = createSubmit(label('verifyLogin', 'Verify and sign in'));
@@ -431,6 +432,8 @@
                 loading(requestButton, false);
                 setUiBusy(false);
                 challenge = data.challenge || '';
+                activeOtpLength = Math.max(6, Math.min(8, parseInt(data.otp_length || activeOtpLength, 10) || activeOtpLength));
+                codeField.input.setAttribute('maxlength', String(activeOtpLength));
                 renderSentMobile(data.masked_mobile || '');
                 requestForm.hidden = true;
                 verifyForm.hidden = false;

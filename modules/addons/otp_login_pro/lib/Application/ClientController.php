@@ -12,7 +12,6 @@ use OtpLoginPro\WhmcsOtp\Support\Input;
 use OtpLoginPro\WhmcsOtp\Support\Installer;
 use OtpLoginPro\WhmcsOtp\Support\Lang;
 use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
-use WHMCS\Database\Capsule;
 
 /** Handles OTP AJAX requests and direct module-route handoff to WHMCS login. */
 class ClientController
@@ -24,12 +23,11 @@ class ClientController
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['otp_login_pro_action'])) {
             $this->handleAjax();
         }
-        $systemUrl=rtrim((string)Capsule::table('tblconfiguration')->where('setting','SystemURL')->value('value'),'/');
         ModuleLogger::event('auth.login_page.direct_module_handoff',array('method'=>isset($_SERVER['REQUEST_METHOD'])?(string)$_SERVER['REQUEST_METHOD']:'GET'),array('result'=>'redirect','target'=>'clientarea.php'));
         header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache');
         header('Expires: 0');
-        header('Location: '.$systemUrl.'/clientarea.php',true,302);
+        header('Location: clientarea.php',true,302);
         exit;
     }
 

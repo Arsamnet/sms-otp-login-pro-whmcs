@@ -7,6 +7,7 @@ if (!defined('WHMCS')) {
 }
 
 use OtpLoginPro\WhmcsOtp\Domain\DeliveryStatusResult;
+use OtpLoginPro\WhmcsOtp\Support\ModuleLogger;
 use WHMCS\Database\Capsule;
 
 /**
@@ -24,17 +25,36 @@ class MessageRepository
      */
     public function log(array $data)
     {
-        Capsule::table(self::TABLE)->insert(array(
-            'client_id' => !empty($data['client_id']) ? (int) $data['client_id'] : null,
-            'mobile_masked' => substr((string) (isset($data['mobile_masked']) ? $data['mobile_masked'] : ''), 0, 32),
-            'provider' => substr((string) (isset($data['provider']) ? $data['provider'] : ''), 0, 32),
-            'mode' => substr((string) (isset($data['mode']) ? $data['mode'] : ''), 0, 16),
-            'purpose' => substr((string) (isset($data['purpose']) ? $data['purpose'] : 'otp'), 0, 16),
-            'status' => substr((string) (isset($data['status']) ? $data['status'] : 'failure'), 0, 16),
-            'pattern_id' => substr((string) (isset($data['pattern_id']) ? $data['pattern_id'] : ''), 0, 191),
-            'provider_message_id' => substr((string) (isset($data['provider_message_id']) ? $data['provider_message_id'] : ''), 0, 191),
-            'detail' => substr((string) (isset($data['detail']) ? $data['detail'] : ''), 0, 500),
-            'created_at' => date('Y-m-d H:i:s'),
+        try {
+            Capsule::table(self::TABLE)->insert(array(
+                'client_id' => !empty($data['client_id']) ? (int) $data['client_id'] : null,
+                'mobile_masked' => substr((string) (isset($data['mobile_masked']) ? $data['mobile_masked'] : ''), 0, 32),
+                'provider' => substr((string) (isset($data['provider']) ? $data['provider'] : ''), 0, 32),
+                'mode' => substr((string) (isset($data['mode']) ? $data['mode'] : ''), 0, 16),
+                'purpose' => substr((string) (isset($data['purpose']) ? $data['purpose'] : 'otp'), 0, 16),
+                'status' => substr((string) (isset($data['status']) ? $data['status'] : 'failure'), 0, 16),
+                'pattern_id' => substr((string) (isset($data['pattern_id']) ? $data['pattern_id'] : ''), 0, 191),
+                'provider_message_id' => substr((string) (isset($data['provider_message_id']) ? $data['provider_message_id'] : ''), 0, 191),
+                'detail' => substr((string) (isset($data['detail']) ? $data['detail'] : ''), 0, 500),
+                'created_at' => date('Y-m-d H:i:s'),
+            ));
+        } catch (\Exception $e) {
+            self::reportFailure($data, $e);
+        } catch (\Throwable $e) {
+            self::reportFailure($data, $e);
+        }
+    }
+
+    /** Operational archive writes are best-effort and cannot break OTP delivery. */
+    private static function reportFailure(array $data, $error)
+    {
+        ModuleLogger::event('security.message_archive_write_failed', array(
+            'client_id'=>!empty($data['client_id']) ? (int)$data['client_id'] : null,
+            'provider'=>isset($data['provider']) ? (string)$data['provider'] : '',
+            'purpose'=>isset($data['purpose']) ? (string)$data['purpose'] : '',
+        ), array(
+            'result'=>'warning',
+            'exception'=>is_object($error) ? get_class($error) : 'unknown',
         ));
     }
 

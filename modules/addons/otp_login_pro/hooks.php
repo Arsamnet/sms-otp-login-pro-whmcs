@@ -114,7 +114,7 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
     $payload = array(
         'moduleUrl'=>$systemUrl . '/index.php?m=otp_login_pro',
         'csrf'=>Csrf::token(),
-        'otpLength'=>6,
+        'otpLength'=>max(6, min(8, (int) $settings->get('otp_length','6'))),
         'defaultMethod'=>(string) $cfg['default_method'],
         'passwordError'=>!empty($cfg['password_error']),
         'themeAutoAdapt'=>!empty($cfg['theme_auto_adapt']),

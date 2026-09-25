@@ -371,7 +371,7 @@ class AdminController
 
         echo '<section class="otp_login_pro-card otp_login_pro-settings-card otp_login_pro-conditional" data-show-provider="generic"><details class="otp_login_pro-advanced"><summary>'.$this->e($this->t('section_generic')).'</summary><p>'.$this->e($this->t('section_generic_help')).'</p><div class="otp_login_pro-fieldgrid">';
         echo $this->field('generic_url','generic_url','url',$this->v($settings,'generic_url',''),array('dir'=>'ltr','placeholder'=>'https://api.example.com/send'));
-        echo $this->select('generic_method','generic_method',array('POST_JSON'=>'POST JSON','POST_FORM'=>'POST Form','GET'=>'GET'),$this->v($settings,'generic_method','POST_JSON'));
+        echo $this->select('generic_method','generic_method',array('POST_JSON'=>'POST JSON','POST_FORM'=>'POST Form'),$this->v($settings,'generic_method','POST_JSON'));
         echo '</div>'.$this->textarea('generic_headers_json','generic_headers',$this->v($settings,'generic_headers_json','{}'),4,'','ltr').$this->textarea('generic_body_template','generic_body',$this->v($settings,'generic_body_template',''),6,'generic_placeholders','ltr');
         echo '<div class="otp_login_pro-fieldgrid">';
         echo $this->field('generic_message_id_path','generic_message_id_path','text',$this->v($settings,'generic_message_id_path',''),array('dir'=>'ltr','placeholder'=>'data.message_id'),'generic_message_id_path_help');
@@ -718,10 +718,18 @@ class AdminController
 
         if ($values['provider']==='generic') {
             if (!$this->validHttpsUrl($values['generic_url'])) { throw new \InvalidArgumentException($this->t('validation_generic_url')); }
-            if (!in_array($values['generic_method'],array('POST_JSON','POST_FORM','GET'),true)) { $values['generic_method']='POST_JSON'; }
+            if (!in_array($values['generic_method'],array('POST_JSON','POST_FORM'),true)) { throw new \InvalidArgumentException($this->t('validation_generic_method')); }
             json_decode($values['generic_headers_json'],true);
             if (json_last_error()!==JSON_ERROR_NONE) { throw new \InvalidArgumentException($this->t('validation_generic_headers')); }
             if ($values['generic_body_template']==='') { throw new \InvalidArgumentException($this->t('validation_generic_body')); }
+            if ($values['generic_message_id_path']==='') { throw new \InvalidArgumentException($this->t('validation_generic_message_id_path')); }
+            $effectiveApiKey=$submittedApiKey!==''?$submittedApiKey:($existingScopedKey!==''?$existingScopedKey:$legacyMatchingKey);
+            foreach (array($values['generic_url'],$values['generic_status_url'],$values['generic_balance_url']) as $genericEndpoint) {
+                if (strpos($genericEndpoint,'{{api_key}}')!==false
+                    || ($effectiveApiKey!=='' && (strpos($genericEndpoint,$effectiveApiKey)!==false || strpos($genericEndpoint,rawurlencode($effectiveApiKey))!==false))) {
+                    throw new \InvalidArgumentException($this->t('validation_generic_url_secret'));
+                }
+            }
             if ($values['generic_status_url']!=='' && !$this->validHttpsTemplateUrl($values['generic_status_url'])) { throw new \InvalidArgumentException($this->t('validation_generic_status_url')); }
             if (($values['generic_status_url']==='') !== ($values['generic_status_path']==='')) { throw new \InvalidArgumentException($this->t('validation_generic_status_pair')); }
             $statusMap=json_decode($values['generic_status_map_json'],true);

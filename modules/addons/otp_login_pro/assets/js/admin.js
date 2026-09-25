@@ -73,6 +73,7 @@
         setRequired('generic_method', provider === 'generic');
         setRequired('generic_headers_json', provider === 'generic');
         setRequired('generic_body_template', provider === 'generic');
+        setRequired('generic_message_id_path', provider === 'generic');
 
         var genericBalanceUrl = value('generic_balance_url');
         var genericBalancePath = value('generic_balance_path');

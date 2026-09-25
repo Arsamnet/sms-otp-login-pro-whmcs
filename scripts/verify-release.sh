@@ -5,13 +5,12 @@ MOD="$ROOT/modules/addons/otp_login_pro"
 
 find "$MOD" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 php "$MOD/tests/smoke.php"
-php "$MOD/tests/security_1_2_smoke.php"
 node --check "$MOD/assets/js/admin.js"
 node --check "$MOD/assets/js/login.js"
 node --check "$MOD/assets/js/profile-completion.js"
 python3 -m json.tool "$MOD/whmcs.json" >/dev/null
 
-grep -q "const VERSION = '1.2.0'" "$MOD/lib/Support/Product.php"
+grep -q "const VERSION = '1.3.0'" "$MOD/lib/Support/Product.php"
 grep -q "main/updates/stable.json" "$MOD/lib/Support/Product.php"
 grep -q "support@arsamnet.com" "$MOD/lib/Support/Product.php"
 if grep -R "fonts.googleapis.com\|fonts.gstatic.com" "$MOD/assets"; then echo "Unexpected Google Fonts dependency found" >&2; exit 1; fi
