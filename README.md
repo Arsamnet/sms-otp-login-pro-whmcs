@@ -56,6 +56,10 @@ Developer contact: `support@arsamnet.com` — `arsamnet.com`.
 
 The addon does not overwrite WHMCS theme templates. The client login is progressively enhanced through WHMCS hooks and inherits the active client-area font. Administrator addon pages load Vazirmatn for Persian UI and use Font Awesome already available from WHMCS rather than shipping a separate icon bundle.
 
+## Faraz SMS
+
+Faraz SMS is available as an official provider. Pattern OTP uses `POST https://api.farazsms.com/ws/v1/sms/pattern` and ordinary SMS uses `POST https://api.farazsms.com/ws/v1/sms/simple`, authenticated with the `Api-Key` header. Website: `https://farazsms.com`. Documentation: `https://docs.farazsms.com`.
+
 ## Installation
 
 Extract the deployment ZIP inside the WHMCS `modules/addons/` directory so the final path is:

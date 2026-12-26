@@ -460,4 +460,8 @@ $_ADDONLANG = array(
     'diagnostic_upload_max' => 'Upload max filesize',
     'diagnostic_generated_at' => 'Generated at',
     'history_empty' => 'No activity matches the selected filters.',
+    'provider_farazsms' => 'Faraz SMS',
+    'validation_farazsms_line_required' => 'Faraz SMS line number is required.',
+    'validation_farazsms_line_invalid' => 'Faraz SMS line number must contain digits only.',
+    'farazsms_pattern_note' => 'For Faraz SMS, enter the approved pattern code and matching attribute names. The line number is required, recipients are sent as 09XXXXXXXXX, and ordinary SMS uses the simple send endpoint. API documentation: https://docs.farazsms.com',
 );

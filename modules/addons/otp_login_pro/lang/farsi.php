@@ -460,4 +460,8 @@ $_ADDONLANG = array(
     'diagnostic_upload_max' => 'حداکثر حجم آپلود PHP',
     'diagnostic_generated_at' => 'زمان تولید اطلاعات',
     'history_empty' => 'هنوز فعالیتی با فیلترهای انتخاب‌شده ثبت نشده است.',
+    'provider_farazsms' => 'فراز اس‌ام‌اس',
+    'validation_farazsms_line_required' => 'شماره خط فراز اس‌ام‌اس الزامی است.',
+    'validation_farazsms_line_invalid' => 'شماره خط فراز اس‌ام‌اس باید فقط شامل رقم باشد.',
+    'farazsms_pattern_note' => 'در فراز اس‌ام‌اس کد الگوی تأییدشده و نام ویژگی‌ها را مطابق پنل وارد کنید. شماره خط الزامی است، گیرنده به‌صورت 09XXXXXXXXX ارسال می‌شود و پیامک عادی از مسیر ارسال ساده استفاده می‌کند. مستندات: https://docs.farazsms.com',
 );

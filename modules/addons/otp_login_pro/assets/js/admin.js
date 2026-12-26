@@ -84,6 +84,18 @@
         var genericStatusPath = value('generic_status_path');
         setRequired('generic_status_url', provider === 'generic' && genericStatusPath !== '');
         setRequired('generic_status_path', provider === 'generic' && genericStatusUrl !== '');
+
+        if (provider === 'farazsms') {
+            Array.prototype.forEach.call(root.querySelectorAll('[data-show-provider]'), function (node) {
+                if (node.querySelector('[name="api_key"]') || node.querySelector('[name="sender"]') || node.id === 'na-delivery') {
+                    node.hidden = false;
+                }
+                if (node.classList.contains('otp_login_pro-pattern-builder')) {
+                    node.hidden = smsMode !== 'pattern';
+                }
+            });
+            setRequired('sender', true);
+        }
     }
 
     function patternRows() {

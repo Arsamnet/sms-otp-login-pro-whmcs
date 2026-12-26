@@ -80,6 +80,10 @@ class BalanceService
             return false;
         }
 
+        if ($provider === 'farazsms') {
+            return true;
+        }
+
         if ($provider === 'generic') {
             return trim((string) $this->settings->get('generic_balance_url', '')) !== ''
                 && trim((string) $this->settings->get('generic_balance_path', '')) !== '';
