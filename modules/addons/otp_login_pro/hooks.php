@@ -323,11 +323,14 @@ if (class_exists('\\WHMCS\\Module\\AbstractWidget')) {
         public function generateOutput($data)
         {
             $e = function ($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); };
-            $providerLabels = array('ippanel'=>Lang::t('provider_ippanel'),'kavenegar'=>Lang::t('provider_kavenegar'),'farazsms'=>Lang::t('provider_farazsms'),'generic'=>Lang::t('provider_generic'));
+            $providerLabels = array('ippanel'=>Lang::t('provider_ippanel'),'kavenegar'=>Lang::t('provider_kavenegar'),'generic'=>Lang::t('provider_generic'));
             $provider = isset($providerLabels[$data['provider']]) ? $providerLabels[$data['provider']] : Lang::t('not_selected');
             $status = !empty($data['enabled']) ? Lang::t('status_active') : Lang::t('status_inactive');
             $balanceText = '—';
             $unit = '';
+            if (isset($data['provider']) && $data['provider'] === 'farazsms') {
+                $provider = Lang::t('provider_farazsms');
+            }
             if (!empty($data['balance']) && $data['balance']->success) {
                 $balanceText = is_numeric($data['balance']->value)
                     ? number_format((float)$data['balance']->value, 0, '.', ',')
