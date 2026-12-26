@@ -290,12 +290,12 @@ class AdminController
         $selectedProvider = $this->v($settings,'provider','');
         $storedKeyProvider = (string) Container::settings()->get('api_key_provider','');
         $secretProviders = array();
-        foreach (array('ippanel','kavenegar','generic') as $providerKey) {
+        foreach (array('ippanel','kavenegar','farazsms','generic') as $providerKey) {
             if ((string) Container::settings()->get('api_key_' . $providerKey, '') !== '') {
                 $secretProviders[] = $providerKey;
             }
         }
-        if (Container::settings()->get('api_key','') !== '' && in_array($storedKeyProvider,array('ippanel','kavenegar','generic'),true) && !in_array($storedKeyProvider,$secretProviders,true)) {
+        if (Container::settings()->get('api_key','') !== '' && in_array($storedKeyProvider,array('ippanel','kavenegar','farazsms','generic'),true) && !in_array($storedKeyProvider,$secretProviders,true)) {
             $secretProviders[] = $storedKeyProvider;
         }
         $hasApiKey = $selectedProvider !== '' && in_array($selectedProvider,$secretProviders,true);
@@ -336,16 +336,16 @@ class AdminController
 
         echo '<section class="otp_login_pro-card otp_login_pro-settings-card" id="na-provider"><div class="otp_login_pro-card__head"><div><span class="otp_login_pro-section-index">3</span><h4>'.$this->e($this->t('section_provider')).'</h4><p>'.$this->e($this->t('section_provider_help')).'</p></div></div>';
         echo '<div class="otp_login_pro-fieldgrid">';
-        echo $this->select('provider','provider',array(''=>$this->t('provider_choose'),'ippanel'=>$this->t('provider_ippanel'),'kavenegar'=>$this->t('provider_kavenegar'),'generic'=>$this->t('provider_generic')),$selectedProvider,'data-controller="provider" required');
-        echo '<div class="otp_login_pro-conditional" data-show-provider="ippanel kavenegar generic">'.$this->field('api_key','api_key','password','',array('autocomplete'=>'new-password','placeholder'=>$this->t('api_key_placeholder'),'data-secret-present'=>$hasApiKey?'1':'0','data-secret-provider'=>$hasApiKey?$selectedProvider:$storedKeyProvider,'data-secret-providers'=>implode(' ',$secretProviders)),$hasApiKey?'api_key_help_saved':'api_key_help_empty').'</div>';
-        echo '<div class="otp_login_pro-conditional" data-show-provider="ippanel kavenegar">'.$this->field('sender','sender','text',$this->v($settings,'sender',''),array('dir'=>'ltr'),'sender_help').'</div>';
-        echo '</div><div class="otp_login_pro-provider-note otp_login_pro-conditional" data-show-provider="ippanel">'.$this->e($this->t('ippanel_pattern_note')).'</div></section>';
+        echo $this->select('provider','provider',array(''=>$this->t('provider_choose'),'ippanel'=>$this->t('provider_ippanel'),'kavenegar'=>$this->t('provider_kavenegar'),'farazsms'=>$this->t('provider_farazsms'),'generic'=>$this->t('provider_generic')),$selectedProvider,'data-controller="provider" required');
+        echo '<div class="otp_login_pro-conditional" data-show-provider="ippanel kavenegar farazsms generic">'.$this->field('api_key','api_key','password','',array('autocomplete'=>'new-password','placeholder'=>$this->t('api_key_placeholder'),'data-secret-present'=>$hasApiKey?'1':'0','data-secret-provider'=>$hasApiKey?$selectedProvider:$storedKeyProvider,'data-secret-providers'=>implode(' ',$secretProviders)),$hasApiKey?'api_key_help_saved':'api_key_help_empty').'</div>';
+        echo '<div class="otp_login_pro-conditional" data-show-provider="ippanel kavenegar farazsms">'.$this->field('sender','sender','text',$this->v($settings,'sender',''),array('dir'=>'ltr'),'sender_help').'</div>';
+        echo '</div><div class="otp_login_pro-provider-note otp_login_pro-conditional" data-show-provider="ippanel">'.$this->e($this->t('ippanel_pattern_note')).'</div><div class="otp_login_pro-provider-note otp_login_pro-conditional" data-show-provider="farazsms">'.$this->e($this->t('farazsms_pattern_note')).'</div></section>';
 
-        echo '<section class="otp_login_pro-card otp_login_pro-settings-card otp_login_pro-conditional" id="na-delivery" data-show-provider="ippanel kavenegar generic"><div class="otp_login_pro-card__head"><div><span class="otp_login_pro-section-index">4</span><h4>'.$this->e($this->t('section_delivery')).'</h4><p>'.$this->e($this->t('section_delivery_help')).'</p></div></div>';
+        echo '<section class="otp_login_pro-card otp_login_pro-settings-card otp_login_pro-conditional" id="na-delivery" data-show-provider="ippanel kavenegar farazsms generic"><div class="otp_login_pro-card__head"><div><span class="otp_login_pro-section-index">4</span><h4>'.$this->e($this->t('section_delivery')).'</h4><p>'.$this->e($this->t('section_delivery_help')).'</p></div></div>';
         echo $this->select('sms_mode','sms_mode',array(''=>$this->t('sms_mode_choose'),'pattern'=>$this->t('sms_mode_pattern'),'text'=>$this->t('sms_mode_text')),$this->v($settings,'sms_mode',''),'data-controller="sms-mode"');
         echo '<div class="otp_login_pro-conditional otp_login_pro-subsection" data-show-sms-mode="pattern">';
         echo $this->field('pattern_id','pattern_id','text',$this->v($settings,'pattern_id',''),array('dir'=>'ltr'),'pattern_id_help');
-        echo '<div class="otp_login_pro-pattern-builder otp_login_pro-conditional" data-show-provider="ippanel generic"><div class="otp_login_pro-pattern-builder__head"><div><strong>'.$this->e($this->t('pattern_variables')).'</strong><small>'.$this->e($this->t('pattern_variables_help')).'</small></div><button type="button" class="btn btn-default btn-sm" data-pattern-add>'.$this->e($this->t('pattern_add_variable')).'</button></div><div data-pattern-rows>';
+        echo '<div class="otp_login_pro-pattern-builder otp_login_pro-conditional" data-show-provider="ippanel farazsms generic"><div class="otp_login_pro-pattern-builder__head"><div><strong>'.$this->e($this->t('pattern_variables')).'</strong><small>'.$this->e($this->t('pattern_variables_help')).'</small></div><button type="button" class="btn btn-default btn-sm" data-pattern-add>'.$this->e($this->t('pattern_add_variable')).'</button></div><div data-pattern-rows>';
         foreach ($patternMap as $key=>$value) { $this->renderPatternVariableRow($key,$value); }
         echo '</div></div>';
         echo '<div class="otp_login_pro-kavenegar-tokens otp_login_pro-conditional" data-show-provider="kavenegar"><div class="otp_login_pro-pattern-builder__head"><div><strong>'.$this->e($this->t('kavenegar_tokens_title')).'</strong><small>'.$this->e($this->t('kavenegar_tokens_help')).'</small></div></div><div class="otp_login_pro-kavenegar-token-grid">';
@@ -676,7 +676,7 @@ class AdminController
         if (!in_array($values['default_login_method'],array('otp','password'),true)) { throw new \InvalidArgumentException($this->t('validation_default_login_method')); }
         if (!in_array($values['mobile_source'],array('client_phone','custom_field'),true)) { throw new \InvalidArgumentException($this->t('validation_mobile_source_required')); }
         if ($values['mobile_source']==='custom_field' && !$this->validClientFieldId($values['mobile_field_id'])) { throw new \InvalidArgumentException($this->t('validation_mobile_field_required')); }
-        if (!in_array($values['provider'],array('ippanel','kavenegar','generic'),true)) { throw new \InvalidArgumentException($this->t('validation_provider_required')); }
+        if (!in_array($values['provider'],array('ippanel','kavenegar','farazsms','generic'),true)) { throw new \InvalidArgumentException($this->t('validation_provider_required')); }
         $submittedApiKey = trim(Input::postString('api_key', 4096, ''));
         $apiKeyChanged = $submittedApiKey !== '';
         $existingScopedKey = (string) $repo->get('api_key_' . $values['provider'], '');
@@ -684,6 +684,11 @@ class AdminController
         if ($submittedApiKey === '' && $existingScopedKey === '' && $legacyMatchingKey === '') { throw new \InvalidArgumentException($this->t('validation_api_key_required')); }
         if (!in_array($values['sms_mode'],array('pattern','text'),true)) { throw new \InvalidArgumentException($this->t('validation_sms_mode_required')); }
         if ($values['provider']==='ippanel' && $values['sender']==='') { throw new \InvalidArgumentException($this->t('validation_sender_required')); }
+        if ($values['provider']==='farazsms') {
+            $values['sender'] = preg_replace('/\s+/', '', $values['sender']);
+            if ($values['sender']==='') { throw new \InvalidArgumentException($this->t('validation_farazsms_line_required')); }
+            if (!preg_match('/^[0-9]+$/D', $values['sender'])) { throw new \InvalidArgumentException($this->t('validation_farazsms_line_invalid')); }
+        }
 
         if ($values['sms_mode']==='pattern') {
             if ($values['pattern_id']==='') { throw new \InvalidArgumentException($this->t('validation_pattern_id_required')); }
@@ -1064,7 +1069,7 @@ class AdminController
     /** @return string */
     private function providerLabel($provider)
     {
-        $map=array('ippanel'=>'provider_ippanel','kavenegar'=>'provider_kavenegar','generic'=>'provider_generic');
+        $map=array('ippanel'=>'provider_ippanel','kavenegar'=>'provider_kavenegar','farazsms'=>'provider_farazsms','generic'=>'provider_generic');
         return isset($map[$provider])?$this->t($map[$provider]):$this->t('not_selected');
     }
 

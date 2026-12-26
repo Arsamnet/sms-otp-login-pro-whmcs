@@ -85,7 +85,7 @@ class BalanceService
                 && trim((string) $this->settings->get('generic_balance_path', '')) !== '';
         }
 
-        return in_array($provider, array('ippanel', 'kavenegar'), true);
+        return in_array($provider, array('ippanel', 'kavenegar', 'farazsms'), true);
     }
 
     /**

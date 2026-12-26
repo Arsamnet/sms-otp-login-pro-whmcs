@@ -57,6 +57,9 @@ class SmsProviderFactory
         if ($provider === 'kavenegar') {
             return new KavenegarProvider($this->http, $apiKey);
         }
+        if ($provider === 'farazsms') {
+            return new FarazSmsProvider($this->http, $apiKey);
+        }
         if ($provider === 'generic') {
             return new GenericHttpProvider($this->http, array(
                 'api_key'=>$apiKey,

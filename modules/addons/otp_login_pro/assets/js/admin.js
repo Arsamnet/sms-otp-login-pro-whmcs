@@ -65,7 +65,7 @@
             setRequired('api_key', provider !== '' && !hasMatchingSecret);
         }
 
-        setRequired('sender', provider === 'ippanel');
+        setRequired('sender', provider === 'ippanel' || provider === 'farazsms');
         setRequired('sms_mode', provider !== '');
         setRequired('pattern_id', provider !== '' && smsMode === 'pattern');
         setRequired('text_message', provider !== '' && smsMode === 'text');

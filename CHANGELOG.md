@@ -4,7 +4,8 @@ All notable changes to this project are documented here. The project follows Sem
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+- Official Faraz SMS provider with pattern OTP (`POST /ws/v1/sms/pattern`) and simple SMS (`POST /ws/v1/sms/simple`) against `https://api.farazsms.com`, including account credit and delivery-status lookup. Website: `https://farazsms.com`. Documentation: `https://docs.farazsms.com`.
 
 ## [1.3.0] - 2026-09-25
 
